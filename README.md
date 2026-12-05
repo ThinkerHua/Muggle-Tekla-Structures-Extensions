@@ -11,9 +11,9 @@ Tools and plugins for Tekla Structures. Please use in accordance with the [Open 
 >Development Tools
 >开发工具
 
+- [CodingHelper](#codinghelper)
 - [Common](#common)
 - [Common.WPF](#commonwpf)
-- [CodingHelper](#codinghelper)
 
 >Modeling Aids
 >建模辅助工具
@@ -51,6 +51,28 @@ Tools and plugins for Tekla Structures. Please use in accordance with the [Open 
 
 ---
 
+## CodingHelper
+
+This tool has been published to [NuGet](https://www.nuget.org/packages/Muggle.TsExtensions.CodingHelper/).
+
+When creating custom components, it is usually necessary to manually write a large amount of code for component parameters (in PluginData class, Plugin class and ViewModel class) and apply attributes, which is tedious and time-consuming.
+
+This analyzer is designed to solve this problem, containing source generators and corresponding diagnostics. It helps quickly generate code for component parameters, avoiding mismatches that may occur from manual coding, saving time, and allowing more focus on the core logic of the component.
+
+Starting from version 2.1.0-beta.1, it also supports generating a simple user interface.
+
+此工具已发布至[NuGet](https://www.nuget.org/packages/Muggle.TsExtensions.CodingHelper/)。
+
+通常在制作自定义组件时，总要手动为组件参数编写大量的代码（在 PluginData 类、Plugin 类和 ViewModel 类中）并添加上相关的特性，很繁重很浪费时间。
+
+此分析器用于解决此问题，包含源生成器和与之配套的诊断器，有助于快速生成组件参数相关的代码，避免手动编写可能的失误导致不匹配，节约时间，有更多的精力关注于组件的核心逻辑。
+
+从 2.1.0-beta.1 版本起，还支持生成简易的用户界面。
+
+Usage [see here](CodingHelper/Readme.md).
+
+用法 [参见这里](CodingHelper/Readme.md)。
+
 ## Common
 
 Defines some practical types, methods, and rewrites of some officially implemented methods,
@@ -67,24 +89,6 @@ Contains some common **assets** (vector graphics), **user controls**, **data tem
   <img src="Resources/Introduction_Gallery.gif" alt="Gallery">
   <p>Gallery</p>
 </div>
-
-## CodingHelper
-
-When creating custom components, it is usually necessary to manually write a large amount of code for component parameters (in PluginData class, Plugin class and ViewModel class) and apply attributes, which is tedious and time-consuming.
-
-This analyzer is designed to solve this problem, containing source generators and corresponding diagnostics. It helps quickly generate code for component parameters, avoiding mismatches that may occur from manual coding, saving time, and allowing more focus on the core logic of the component.
-
-Starting from version 2.1.0-beta.1, it also supports generating a simple user interface.
-
-通常在制作自定义组件时，总要手动为组件参数编写大量的代码（在 PluginData 类、Plugin 类和 ViewModel 类中）并添加上相关的特性，很繁重很浪费时间。
-
-此分析器用于解决此问题，包含源生成器和与之配套的诊断器，有助于快速生成组件参数相关的代码，避免手动编写可能的失误导致不匹配，节约时间，有更多的精力关注于组件的核心逻辑。
-
-从 2.1.0-beta.1 版本起，还支持生成简易的用户界面。
-
-Usage [see here](CodingHelper/Readme.md).
-
-用法 [参见这里](CodingHelper/Readme.md)。
 
 ## ShowModelObjectCoordinateSystem
 
