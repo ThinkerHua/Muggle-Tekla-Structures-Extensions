@@ -12,7 +12,7 @@
         /// <summary>
         /// WinForm-type user interface.
         /// </summary>
-        [System.Obsolete("Not supported yet.", true)] WinForm,
+        WinForm,
 
         /// <summary>
         /// WPF-type user interface.

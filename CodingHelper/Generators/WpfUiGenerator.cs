@@ -34,12 +34,12 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
             var viewModelQualifiedName = info.ViewModelQualifiedName;
 
             var builder = new StringBuilder();
-            builder.Append(XamlMainBodyHead(info.ClassInfo.NameSpace, viewModelQualifiedName));
+            builder.Append(XamlMainBodyHead(info.ClassInfo.NameSpace, viewModelQualifiedName, tsmVersion));
             builder.Append(XamlParametersBody(arguments));
             builder.Append(XamlPartsAndPlatesBody(arguments));
             builder.Append(XamlChamfersBody(arguments));
             builder.Append(XamlBoltsBody(arguments, tsmVersion));
-            builder.Append(XamlStudBody(arguments));
+            builder.Append(XamlStudsBody(arguments));
             builder.Append(XamlWeldsBody(arguments));
             builder.Append(XamlGeneralBody(info.PluginType));
             builder.Append(XamlMainBodyTail());
@@ -54,7 +54,7 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
                 SourceText.From(XamlBehindCode(info.ClassInfo.NameSpace, viewModelQualifiedName), Encoding.UTF8));
         }
 
-        private static string XamlMainBodyHead(string nameSpace, string viewModelQualifiedName) {
+        private static string XamlMainBodyHead(string nameSpace, string viewModelQualifiedName, Version tsmVersion) {
             var viewModelNamespace = viewModelQualifiedName.Substring(0, viewModelQualifiedName.LastIndexOf('.'));
             var viewModelName = viewModelQualifiedName.Substring(viewModelQualifiedName.LastIndexOf('.') + 1);
             var builder = new StringBuilder();
@@ -131,7 +131,7 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
                 $"\r\n" +
                 $"            <x:Array x:Key=\"BoltTypeSet\" Type=\"sys:String\">\r\n" +
                 $"                <sys:String>Site</sys:String>\r\n" +
-                $"                <sys:String>WorkShop</sys:String>\r\n" +
+                $"                <sys:String>Workshop</sys:String>\r\n" +
                 $"            </x:Array>\r\n" +
                 $"\r\n" +
                 $"            <x:Array x:Key=\"BoltThreadInMaterialSet\" Type=\"sys:String\">\r\n" +
@@ -147,8 +147,13 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
                 $"            <x:Array x:Key=\"BoltSpecialHoleTypeSet\" Type=\"sys:String\">\r\n" +
                 $"                <sys:String>Oversized</sys:String>\r\n" +
                 $"                <sys:String>Slotted</sys:String>\r\n" +
-                $"                <sys:String>NoHole</sys:String>\r\n" +
-                $"                <sys:String>Tapped</sys:String>\r\n" +
+                $"                <sys:String>NoHole</sys:String>");
+
+            if (tsmVersion.Major >= 2023) {
+                builder.AppendLine($"                <sys:String>Tapped</sys:String>");
+            }
+
+            builder.AppendLine(
                 $"            </x:Array>\r\n" +
                 $"\r\n" +
                 $"            <x:Array x:Key=\"BoltRotateSlotsSet\" Type=\"sys:String\">\r\n" +
@@ -265,16 +270,15 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
         }
 
         private static string XamlParametersBody(ArgumentsDictionary<IdSet> arguments) {
-            var builder = new StringBuilder();
-
             var parameters = arguments
                 .Where(kvp => kvp.Key is "int" or "double" or "string")
                 .SelectMany(kvp => kvp.Value)
                 .ToArray();
             if (!parameters.Any()) {
-                return builder.ToString();
+                return string.Empty;
             }
 
+            var builder = new StringBuilder();
             builder.AppendLine(
                 $"            <TabItem Header=\"Parameters\">\r\n" +
                 $"                <Grid>\r\n" +
@@ -309,8 +313,6 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
         }
 
         private static string XamlPartsAndPlatesBody(ArgumentsDictionary<IdSet> arguments) {
-            var builder = new StringBuilder();
-
             var parts = arguments
                 .Where(kvp => kvp.Key is "PartAttribute")
                 .SelectMany(kvp => kvp.Value)
@@ -320,9 +322,10 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
                 .SelectMany(kvp => kvp.Value)
                 .ToArray();
             if (!parts.Any() && !plates.Any()) {
-                return builder.ToString();
+                return string.Empty;
             }
 
+            var builder = new StringBuilder();
             builder.AppendLine(
                 $"            <TabItem Header=\"Parts\">\r\n" +
                 $"                <Grid>\r\n" +
@@ -475,16 +478,15 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
         }
 
         private static string XamlChamfersBody(ArgumentsDictionary<IdSet> arguments) {
-            var builder = new StringBuilder();
-
             var chamfers = arguments
                 .Where(kvp => kvp.Key is "ChamferAttribute")
                 .SelectMany(kvp => kvp.Value)
                 .ToArray();
             if (!chamfers.Any()) {
-                return builder.ToString();
+                return string.Empty;
             }
 
+            var builder = new StringBuilder();
             builder.AppendLine(
                 $"            <TabItem Header=\"Chamfers\">\r\n" +
                 $"                <Grid>\r\n" +
@@ -548,16 +550,17 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
 
         private static string XamlBoltsBody(ArgumentsDictionary<IdSet> arguments, Version tsmVersion) {
             var is2023AndLater = tsmVersion.Major >= 2023;
-            var builder = new StringBuilder();
+            var rotateSlotsRow = is2023AndLater ? 5 : 3;
 
             var bolts = arguments
                 .Where(kvp => kvp.Key is "BoltAttribute")
                 .SelectMany(kvp => kvp.Value)
                 .ToArray();
             if (!bolts.Any()) {
-                return builder.ToString();
+                return string.Empty;
             }
 
+            var builder = new StringBuilder();
             var onlyOne = bolts.Length == 1;
             for (int i = 0; i < bolts.Length; i++) {
                 var id = bolts[i];
@@ -568,10 +571,10 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
                     $"                <Grid>\r\n" +
                     $"                    <Grid.ColumnDefinitions>\r\n" +
                     $"                        <ColumnDefinition Width=\"Auto\" />\r\n" +
+                    $"                        <ColumnDefinition Width=\"Auto\" />\r\n" +
                     $"                        <ColumnDefinition Width=\"16\" />\r\n" +
                     $"                        <ColumnDefinition Width=\"100\" />\r\n" +
                     $"                        <ColumnDefinition Width=\"10\" />\r\n" +
-                    $"                        <ColumnDefinition Width=\"Auto\" />\r\n" +
                     $"                        <ColumnDefinition Width=\"Auto\" />\r\n" +
                     $"                        <ColumnDefinition Width=\"16\" />\r\n" +
                     $"                        <ColumnDefinition Width=\"100\" />\r\n" +
@@ -582,7 +585,7 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
                     $"                    </Grid.ColumnDefinitions>\r\n" +
                     $"                    <Grid.RowDefinitions>");
 
-                for (int j = 0; j < (is2023AndLater ? 15 : 13); j++) {
+                for (int j = 0; j < 14; j++) {
                     builder.AppendLine($"                        <RowDefinition Height=\"Auto\" />");
                 }
 
@@ -590,93 +593,108 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
                     $"                    </Grid.RowDefinitions>\r\n" +
                     $"\r\n" +
                     $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"0\" Text=\"Standard\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"0\" Grid.Column=\"1\" AttributeName=\"B{property}STD\" />\r\n" +
-                    $"                    <tsuic:WpfBoltCatalogStandard x:Name=\"Bolt{property}StdCatalog\" Grid.Row=\"0\" Grid.Column=\"2\" SelectedItem=\"{{Binding Bolt{property}Standard, Mode=TwoWay}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"0\" Grid.Column=\"2\" AttributeName=\"B{property}STD\" />\r\n" +
+                    $"                    <tsuic:WpfBoltCatalogStandard x:Name=\"Bolt{property}StdCatalog\" Grid.Row=\"0\" Grid.Column=\"3\" SelectedItem=\"{{Binding Bolt{property}Standard, Mode=TwoWay}}\" />\r\n" +
                     $"\r\n" +
                     $"                    <TextBlock Grid.Row=\"1\" Grid.Column=\"0\" Text=\"Size\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"1\" Grid.Column=\"1\" AttributeName=\"B{property}SIZE\" />\r\n" +
-                    $"                    <tsuic:WpfBoltCatalogSize Grid.Row=\"1\" Grid.Column=\"2\" SelectedItem=\"{{Binding Bolt{property}Size, Mode=TwoWay}}\" ItemsSource=\"{{Binding Path=BoltSizes, ElementName=Bolt{property}StdCatalog}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"1\" Grid.Column=\"2\" AttributeName=\"B{property}SIZE\" />\r\n" +
+                    $"                    <tsuic:WpfBoltCatalogSize Grid.Row=\"1\" Grid.Column=\"3\" SelectedItem=\"{{Binding Bolt{property}Size, Mode=TwoWay}}\" ItemsSource=\"{{Binding Path=BoltSizes, ElementName=Bolt{property}StdCatalog}}\" />\r\n" +
                     $"\r\n" +
                     $"                    <TextBlock Grid.Row=\"2\" Grid.Column=\"0\" Text=\"Bolt type\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"2\" Grid.Column=\"1\" AttributeName=\"B{property}TYPE\" />\r\n" +
-                    $"                    <ComboBox Grid.Row=\"2\" Grid.Column=\"2\" SelectedIndex=\"{{Binding Bolt{property}Type, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltTypeSet}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"2\" Grid.Column=\"2\" AttributeName=\"B{property}TYPE\" />\r\n" +
+                    $"                    <ComboBox Grid.Row=\"2\" Grid.Column=\"3\" SelectedIndex=\"{{Binding Bolt{property}Type, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltTypeSet}}\" />\r\n" +
                     $"\r\n" +
                     $"                    <TextBlock Grid.Row=\"3\" Grid.Column=\"0\" Text=\"Thread in material\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"3\" Grid.Column=\"1\" AttributeName=\"B{property}THRD\" />\r\n" +
-                    $"                    <ComboBox Grid.Row=\"3\" Grid.Column=\"2\" SelectedIndex=\"{{Binding Bolt{property}ThreadInMaterial, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltThreadInMaterialSet}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"3\" Grid.Column=\"2\" AttributeName=\"B{property}THRD\" />\r\n" +
+                    $"                    <ComboBox Grid.Row=\"3\" Grid.Column=\"3\" SelectedIndex=\"{{Binding Bolt{property}ThreadInMaterial, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltThreadInMaterialSet}}\" />\r\n" +
                     $"\r\n" +
                     $"                    <TextBlock Grid.Row=\"4\" Grid.Column=\"0\" Text=\"Cut length\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"4\" Grid.Column=\"1\" AttributeName=\"B{property}CLEN\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"4\" Grid.Column=\"2\" Text=\"{{Binding Bolt{property}CutLength, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"4\" Grid.Column=\"2\" AttributeName=\"B{property}CLEN\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"4\" Grid.Column=\"3\" Text=\"{{Binding Bolt{property}CutLength, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
                     $"\r\n" +
                     $"                    <TextBlock Grid.Row=\"5\" Grid.Column=\"0\" Text=\"Extra length\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"5\" Grid.Column=\"1\" AttributeName=\"B{property}XLEN\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"5\" Grid.Column=\"2\" Text=\"{{Binding Bolt{property}ExtraLength, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"5\" Grid.Column=\"2\" AttributeName=\"B{property}XLEN\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"5\" Grid.Column=\"3\" Text=\"{{Binding Bolt{property}ExtraLength, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
                     $"\r\n" +
                     $"                    <TextBlock Grid.Row=\"6\" Grid.Column=\"0\" Text=\"Tolerance\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"6\" Grid.Column=\"1\" AttributeName=\"B{property}TOL\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"6\" Grid.Column=\"2\" Text=\"{{Binding Bolt{property}Tolerance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"6\" Grid.Column=\"2\" AttributeName=\"B{property}TOL\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"6\" Grid.Column=\"3\" Text=\"{{Binding Bolt{property}Tolerance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
                     $"\r\n" +
                     $"                    <TextBlock Grid.Row=\"7\" Grid.Column=\"0\" Text=\"Plain hole type\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"7\" Grid.Column=\"1\" AttributeName=\"B{property}PLAIN\" />\r\n" +
-                    $"                    <ComboBox Grid.Row=\"7\" Grid.Column=\"2\" SelectedIndex=\"{{Binding Bolt{property}PlainType, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltPlainHoleTypeSet}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"7\" Grid.Column=\"2\" AttributeName=\"B{property}PLAIN\" />\r\n" +
+                    $"                    <ComboBox Grid.Row=\"7\" Grid.Column=\"3\" SelectedIndex=\"{{Binding Bolt{property}PlainType, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltPlainHoleTypeSet}}\" />\r\n" +
                     $"\r\n" +
                     $"                    <TextBlock Grid.Row=\"8\" Grid.Column=\"0\" Text=\"Hole depth\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"8\" Grid.Column=\"1\" AttributeName=\"B{property}DEPTH\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"8\" Grid.Column=\"2\" Text=\"{{Binding Bolt{property}BlindHoleDepth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"8\" Grid.Column=\"2\" AttributeName=\"B{property}DEPTH\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"8\" Grid.Column=\"3\" Text=\"{{Binding Bolt{property}BlindHoleDepth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
                     $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"9\" Grid.Column=\"0\" Text=\"Special hole type\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"9\" Grid.Column=\"1\" AttributeName=\"B{property}HOLTY\" />\r\n" +
-                    $"                    <ComboBox Grid.Row=\"9\" Grid.Column=\"2\" SelectedIndex=\"{{Binding Bolt{property}HoleType, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltSpecialHoleTypeSet}}\" />\r\n" +
+                    $"                    <TextBlock Grid.Row=\"9\" Grid.Column=\"0\" Text=\"Shape\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"9\" Grid.Column=\"2\" AttributeName=\"B{property}SHAPE\" />\r\n" +
+                    $"                    <ComboBox Grid.Row=\"9\" Grid.Column=\"3\" SelectedIndex=\"{{Binding Bolt{property}Shape, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltShapeSet}}\" />\r\n" +
                     $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"10\" Grid.Column=\"0\" Text=\"Slotted hole X\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"10\" Grid.Column=\"1\" AttributeName=\"B{property}SLOTX\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"10\" Grid.Column=\"2\" Text=\"{{Binding Bolt{property}SlottedHoleX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <TextBlock Grid.Row=\"10\" Grid.Column=\"0\" Text=\"Dist X\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"10\" Grid.Column=\"2\" AttributeName=\"B{property}DISTX\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"10\" Grid.Column=\"3\" Text=\"{{Binding Bolt{property}DistX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
                     $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"11\" Grid.Column=\"0\" Text=\"Slotted hole Y\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"11\" Grid.Column=\"1\" AttributeName=\"B{property}SLOTY\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"11\" Grid.Column=\"2\" Text=\"{{Binding Bolt{property}SlottedHoleY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n");
+                    $"                    <TextBlock Grid.Row=\"11\" Grid.Column=\"0\" Text=\"Dist Y\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"11\" Grid.Column=\"2\" AttributeName=\"B{property}DISTY\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"11\" Grid.Column=\"3\" Text=\"{{Binding Bolt{property}DistY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <TextBlock Grid.Row=\"12\" Grid.Column=\"0\" Text=\"Number of bolts\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"12\" Grid.Column=\"2\" AttributeName=\"B{property}NUM\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"12\" Grid.Column=\"3\" Text=\"{{Binding Bolt{property}NumberOfBolts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <TextBlock Grid.Row=\"13\" Grid.Column=\"0\" Text=\"Diameter\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"13\" Grid.Column=\"2\" AttributeName=\"B{property}DIAM\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"13\" Grid.Column=\"3\" Text=\"{{Binding Bolt{property}Diameter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"5\" Text=\"Special hole type\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"0\" Grid.Column=\"6\" AttributeName=\"B{property}HOLTY\" />\r\n" +
+                    $"                    <ComboBox Grid.Row=\"0\" Grid.Column=\"7\" SelectedIndex=\"{{Binding Bolt{property}HoleType, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltSpecialHoleTypeSet}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <TextBlock Grid.Row=\"1\" Grid.Column=\"5\" Text=\"Slotted hole X\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"1\" Grid.Column=\"6\" AttributeName=\"B{property}SLOTX\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"1\" Grid.Column=\"7\" Text=\"{{Binding Bolt{property}SlottedHoleX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <TextBlock Grid.Row=\"2\" Grid.Column=\"5\" Text=\"Slotted hole Y\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"2\" Grid.Column=\"6\" AttributeName=\"B{property}SLOTY\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"2\" Grid.Column=\"7\" Text=\"{{Binding Bolt{property}SlottedHoleY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n");
 
                 if (is2023AndLater) {
                     builder.AppendLine(
-                        $"                    <TextBlock Grid.Row=\"12\" Grid.Column=\"0\" Text=\"Slot offset X\" />\r\n" +
-                        $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"12\" Grid.Column=\"1\" AttributeName=\"B{property}SOFFX\" />\r\n" +
-                        $"                    <TextBox Grid.Row=\"12\" Grid.Column=\"2\" Text=\"{{Binding Bolt{property}SlotOffsetX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                        $"                    <TextBlock Grid.Row=\"3\" Grid.Column=\"5\" Text=\"Slot offset X\" />\r\n" +
+                        $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"3\" Grid.Column=\"6\" AttributeName=\"B{property}SOFFX\" />\r\n" +
+                        $"                    <TextBox Grid.Row=\"3\" Grid.Column=\"7\" Text=\"{{Binding Bolt{property}SlotOffsetX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
                         $"\r\n" +
-                        $"                    <TextBlock Grid.Row=\"13\" Grid.Column=\"0\" Text=\"Slot offset Y\" />\r\n" +
-                        $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"13\" Grid.Column=\"1\" AttributeName=\"B{property}SOFFY\" />\r\n" +
-                        $"                    <TextBox Grid.Row=\"13\" Grid.Column=\"2\" Text=\"{{Binding Bolt{property}SlotOffsetY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
-                        $"\r\n" +
-                        $"                    <TextBlock Grid.Row=\"14\" Grid.Column=\"0\" Text=\"Rotate slots\" />\r\n" +
-                        $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"14\" Grid.Column=\"1\" AttributeName=\"B{property}RSLOT\" />\r\n" +
-                        $"                    <ComboBox Grid.Row=\"14\" Grid.Column=\"2\" SelectedIndex=\"{{Binding Bolt{property}RotateSlots, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltRotateSlotsSet}}\" />\r\n");
-                } else {
-                    builder.AppendLine(
-                        $"                    <TextBlock Grid.Row=\"12\" Grid.Column=\"0\" Text=\"Rotate slots\" />\r\n" +
-                        $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"12\" Grid.Column=\"1\" AttributeName=\"B{property}RSLOT\" />\r\n" +
-                        $"                    <ComboBox Grid.Row=\"12\" Grid.Column=\"2\" SelectedIndex=\"{{Binding Bolt{property}RotateSlots, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltRotateSlotsSet}}\" />\r\n");
+                        $"                    <TextBlock Grid.Row=\"4\" Grid.Column=\"5\" Text=\"Slot offset Y\" />\r\n" +
+                        $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"4\" Grid.Column=\"6\" AttributeName=\"B{property}SOFFY\" />\r\n" +
+                        $"                    <TextBox Grid.Row=\"4\" Grid.Column=\"7\" Text=\"{{Binding Bolt{property}SlotOffsetY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n");
                 }
 
                 builder.AppendLine(
-                    $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"4\" Text=\"Shape\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"0\" Grid.Column=\"6\" AttributeName=\"B{property}SHAPE\" />\r\n" +
-                    $"                    <ComboBox Grid.Row=\"0\" Grid.Column=\"7\" SelectedIndex=\"{{Binding Bolt{property}Shape, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltShapeSet}}\" />\r\n" +
+                    $"                    <TextBlock Grid.Row=\"{rotateSlotsRow}\" Grid.Column=\"5\" Text=\"Rotate slots\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{rotateSlotsRow}\" Grid.Column=\"6\" AttributeName=\"B{property}RSLOT\" />\r\n" +
+                    $"                    <ComboBox Grid.Row=\"{rotateSlotsRow}\" Grid.Column=\"7\" SelectedIndex=\"{{Binding Bolt{property}RotateSlots, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltRotateSlotsSet}}\" />\r\n" +
                     $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"1\" Grid.Column=\"4\" Text=\"Dist X\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"1\" Grid.Column=\"6\" AttributeName=\"B{property}DISTX\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"1\" Grid.Column=\"7\" Text=\"{{Binding Bolt{property}DistX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <TextBlock Grid.Row=\"{rotateSlotsRow + 1}\" Grid.Column=\"5\" Text=\"Hole 1\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{rotateSlotsRow + 1}\" Grid.Column=\"6\" AttributeName=\"B{property}HOLE1\" />\r\n" +
+                    $"                    <CheckBox Grid.Row=\"{rotateSlotsRow + 1}\" Grid.Column=\"7\" IsChecked=\"{{Binding Bolt{property}Hole1, Mode=TwoWay}}\" />\r\n" +
                     $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"2\" Grid.Column=\"4\" Text=\"Dist Y\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"2\" Grid.Column=\"6\" AttributeName=\"B{property}DISTY\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"2\" Grid.Column=\"7\" Text=\"{{Binding Bolt{property}DistY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <TextBlock Grid.Row=\"{rotateSlotsRow + 2}\" Grid.Column=\"5\" Text=\"Hole 2\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{rotateSlotsRow + 2}\" Grid.Column=\"6\" AttributeName=\"B{property}HOLE2\" />\r\n" +
+                    $"                    <CheckBox Grid.Row=\"{rotateSlotsRow + 2}\" Grid.Column=\"7\" IsChecked=\"{{Binding Bolt{property}Hole2, Mode=TwoWay}}\" />\r\n" +
                     $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"3\" Grid.Column=\"4\" Text=\"Number of bolts\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"3\" Grid.Column=\"6\" AttributeName=\"B{property}NUM\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"3\" Grid.Column=\"7\" Text=\"{{Binding Bolt{property}NumberOfBolts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <TextBlock Grid.Row=\"{rotateSlotsRow + 3}\" Grid.Column=\"5\" Text=\"Hole 3\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{rotateSlotsRow + 3}\" Grid.Column=\"6\" AttributeName=\"B{property}HOLE3\" />\r\n" +
+                    $"                    <CheckBox Grid.Row=\"{rotateSlotsRow + 3}\" Grid.Column=\"7\" IsChecked=\"{{Binding Bolt{property}Hole3, Mode=TwoWay}}\" />\r\n" +
                     $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"4\" Grid.Column=\"4\" Text=\"Diameter\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"4\" Grid.Column=\"6\" AttributeName=\"B{property}DIAM\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"4\" Grid.Column=\"7\" Text=\"{{Binding Bolt{property}Diameter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <TextBlock Grid.Row=\"{rotateSlotsRow + 4}\" Grid.Column=\"5\" Text=\"Hole 4\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{rotateSlotsRow + 4}\" Grid.Column=\"6\" AttributeName=\"B{property}HOLE4\" />\r\n" +
+                    $"                    <CheckBox Grid.Row=\"{rotateSlotsRow + 4}\" Grid.Column=\"7\" IsChecked=\"{{Binding Bolt{property}Hole4, Mode=TwoWay}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <TextBlock Grid.Row=\"{rotateSlotsRow + 5}\" Grid.Column=\"5\" Text=\"Hole 5\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{rotateSlotsRow + 5}\" Grid.Column=\"6\" AttributeName=\"B{property}HOLE5\" />\r\n" +
+                    $"                    <CheckBox Grid.Row=\"{rotateSlotsRow + 5}\" Grid.Column=\"7\" IsChecked=\"{{Binding Bolt{property}Hole5, Mode=TwoWay}}\" />\r\n" +
                     $"\r\n" +
                     $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"9\" Text=\"Bolt\" />\r\n" +
                     $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"0\" Grid.Column=\"10\" AttributeName=\"B{property}ISBOT\" />\r\n" +
@@ -701,26 +719,6 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
                     $"                    <TextBlock Grid.Row=\"5\" Grid.Column=\"9\" Text=\"Nut 2\" />\r\n" +
                     $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"5\" Grid.Column=\"10\" AttributeName=\"B{property}NUT2\" />\r\n" +
                     $"                    <CheckBox Grid.Row=\"5\" Grid.Column=\"11\" IsChecked=\"{{Binding Bolt{property}UseNut2, Mode=TwoWay}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"6\" Grid.Column=\"9\" Text=\"Hole 1\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"6\" Grid.Column=\"10\" AttributeName=\"B{property}HOLE1\" />\r\n" +
-                    $"                    <CheckBox Grid.Row=\"6\" Grid.Column=\"11\" IsChecked=\"{{Binding Bolt{property}Hole1, Mode=TwoWay}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"7\" Grid.Column=\"9\" Text=\"Hole 2\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"7\" Grid.Column=\"10\" AttributeName=\"B{property}HOLE2\" />\r\n" +
-                    $"                    <CheckBox Grid.Row=\"7\" Grid.Column=\"11\" IsChecked=\"{{Binding Bolt{property}Hole2, Mode=TwoWay}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"8\" Grid.Column=\"9\" Text=\"Hole 3\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"8\" Grid.Column=\"10\" AttributeName=\"B{property}HOLE3\" />\r\n" +
-                    $"                    <CheckBox Grid.Row=\"8\" Grid.Column=\"11\" IsChecked=\"{{Binding Bolt{property}Hole3, Mode=TwoWay}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"9\" Grid.Column=\"9\" Text=\"Hole 4\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"9\" Grid.Column=\"10\" AttributeName=\"B{property}HOLE4\" />\r\n" +
-                    $"                    <CheckBox Grid.Row=\"9\" Grid.Column=\"11\" IsChecked=\"{{Binding Bolt{property}Hole4, Mode=TwoWay}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"10\" Grid.Column=\"9\" Text=\"Hole 5\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"10\" Grid.Column=\"10\" AttributeName=\"B{property}HOLE5\" />\r\n" +
-                    $"                    <CheckBox Grid.Row=\"10\" Grid.Column=\"11\" IsChecked=\"{{Binding Bolt{property}Hole5, Mode=TwoWay}}\" />\r\n" +
                     $"                </Grid>\r\n" +
                     $"            </TabItem>\r\n");
             }
@@ -728,101 +726,117 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
             return builder.ToString();
         }
 
-        private static string XamlStudBody(ArgumentsDictionary<IdSet> arguments) {
-            var builder = new StringBuilder();
-
-            var bolts = arguments
+        private static string XamlStudsBody(ArgumentsDictionary<IdSet> arguments) {
+            var studs = arguments
                 .Where(kvp => kvp.Key is "StudAttribute")
                 .SelectMany(kvp => kvp.Value)
                 .ToArray();
-            if (!bolts.Any()) {
-                return builder.ToString();
+            if (!studs.Any()) {
+                return string.Empty;
             }
 
-            var onlyOne = bolts.Length == 1;
-            for (int i = 0; i < bolts.Length; i++) {
-                var attribute = bolts[i];
-                var property = ToPropertyNameStyle(attribute);
+            var onlyOne = studs.Length == 1;
 
+            var builder = new StringBuilder();
+            builder.AppendLine(
+                $"            <TabItem Header=\"Stud{(onlyOne ? "" : "s")}\">\r\n" +
+                $"                <Grid>\r\n" +
+                $"                    <Grid.ColumnDefinitions>\r\n" +
+                $"                        <ColumnDefinition Width=\"Auto\" />\r\n" +
+                $"                        <ColumnDefinition Width=\"Auto\" />\r\n" +
+                $"                        <ColumnDefinition Width=\"16\" />\r\n" +
+                $"                        <ColumnDefinition Width=\"100\" />");
+
+            for (int i = 1; i < studs.Length; i++) {
                 builder.AppendLine(
-                    $"            <TabItem Header=\"Stud{(onlyOne ? "" : " " + attribute)}\">\r\n" +
-                    $"                <Grid>\r\n" +
-                    $"                    <Grid.ColumnDefinitions>\r\n" +
-                    $"                        <ColumnDefinition Width=\"Auto\" />\r\n" +
+                    $"                        <ColumnDefinition Width=\"10\" />\r\n" +
                     $"                        <ColumnDefinition Width=\"Auto\" />\r\n" +
                     $"                        <ColumnDefinition Width=\"16\" />\r\n" +
-                    $"                        <ColumnDefinition Width=\"100\" />\r\n" +
-                    $"                    </Grid.ColumnDefinitions>\r\n" +
-                    $"                    <Grid.RowDefinitions>\r\n" +
-                    $"                        <RowDefinition Height=\"Auto\" />\r\n" +
-                    $"                        <RowDefinition Height=\"Auto\" />\r\n" +
-                    $"                        <RowDefinition Height=\"Auto\" />\r\n" +
-                    $"                        <RowDefinition Height=\"Auto\" />\r\n" +
-                    $"                        <RowDefinition Height=\"Auto\" />\r\n" +
-                    $"                        <RowDefinition Height=\"Auto\" />\r\n" +
-                    $"                        <RowDefinition Height=\"Auto\" />\r\n" +
-                    $"                        <RowDefinition Height=\"Auto\" />\r\n" +
-                    $"                        <RowDefinition Height=\"Auto\" />\r\n" +
-                    $"                        <RowDefinition Height=\"Auto\" />\r\n" +
-                    $"                    </Grid.RowDefinitions>\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"0\" Text=\"Standard\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"0\" Grid.Column=\"2\" AttributeName=\"S{property}STD\" />\r\n" +
-                    $"                    <tsuic:WpfBoltCatalogStandard x:Name=\"Stud{property}StdCatalog\" Grid.Row=\"0\" Grid.Column=\"3\" SelectedItem=\"{{Binding Stud{property}Standard, Mode=TwoWay}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"1\" Grid.Column=\"0\" Text=\"Size\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"1\" Grid.Column=\"2\" AttributeName=\"S{property}SIZE\" />\r\n" +
-                    $"                    <tsuic:WpfBoltCatalogSize Grid.Row=\"1\" Grid.Column=\"3\" SelectedItem=\"{{Binding Stud{property}Size, Mode=TwoWay}}\" ItemsSource=\"{{Binding Path=BoltSizes, ElementName=Stud{property}StdCatalog}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"2\" Grid.Column=\"0\" Text=\"Bolt type\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"2\" Grid.Column=\"2\" AttributeName=\"S{property}TYPE\" />\r\n" +
-                    $"                    <ComboBox Grid.Row=\"2\" Grid.Column=\"3\" SelectedIndex=\"{{Binding Stud{property}Type, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltTypeSet}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"3\" Grid.Column=\"0\" Text=\"Length\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"3\" Grid.Column=\"2\" AttributeName=\"S{property}LEN\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"3\" Grid.Column=\"3\" Text=\"{{Binding Stud{property}Length, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"4\" Grid.Column=\"0\" Text=\"Cut length\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"4\" Grid.Column=\"2\" AttributeName=\"S{property}CLEN\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"4\" Grid.Column=\"3\" Text=\"{{Binding Stud{property}CutLength, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"5\" Grid.Column=\"0\" Text=\"Shape\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"5\" Grid.Column=\"2\" AttributeName=\"S{property}SHAPE\" />\r\n" +
-                    $"                    <ComboBox Grid.Row=\"5\" Grid.Column=\"3\" SelectedIndex=\"{{Binding Stud{property}Shape, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltShapeSet}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"6\" Grid.Column=\"0\" Text=\"Dist X\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"6\" Grid.Column=\"2\" AttributeName=\"S{property}DISTX\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"6\" Grid.Column=\"3\" Text=\"{{Binding Stud{property}DistX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"7\" Grid.Column=\"0\" Text=\"Dist Y\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"7\" Grid.Column=\"2\" AttributeName=\"S{property}DISTY\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"7\" Grid.Column=\"3\" Text=\"{{Binding Stud{property}DistY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"8\" Grid.Column=\"0\" Text=\"Number of bolts\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"8\" Grid.Column=\"2\" AttributeName=\"S{property}NUM\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"8\" Grid.Column=\"3\" Text=\"{{Binding Stud{property}NumberOfBolts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
-                    $"\r\n" +
-                    $"                    <TextBlock Grid.Row=\"9\" Grid.Column=\"0\" Text=\"Diameter\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"9\" Grid.Column=\"2\" AttributeName=\"S{property}DIAM\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"9\" Grid.Column=\"3\" Text=\"{{Binding Stud{property}Diameter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
-                    $"                </Grid>\r\n" +
-                    $"            </TabItem>\r\n");
+                    $"                        <ColumnDefinition Width=\"100\" />");
             }
+
+            builder.AppendLine(
+                $"                    </Grid.ColumnDefinitions>\r\n" +
+                $"                    <Grid.RowDefinitions>");
+
+            for (int i = 0; i < (onlyOne ? 10 : 11); i++) {
+                builder.AppendLine($"                        <RowDefinition Height=\"Auto\" />");
+            }
+
+            var startRow = onlyOne ? 0 : 1;
+            builder.AppendLine(
+                $"                    </Grid.RowDefinitions>\r\n" +
+                $"\r\n" +
+                $"                    <TextBlock Grid.Row=\"{startRow + 0}\" Grid.Column=\"0\" Text=\"Standard\" />\r\n" +
+                $"                    <TextBlock Grid.Row=\"{startRow + 1}\" Grid.Column=\"0\" Text=\"Size\" />\r\n" +
+                $"                    <TextBlock Grid.Row=\"{startRow + 2}\" Grid.Column=\"0\" Text=\"Bolt type\" />\r\n" +
+                $"                    <TextBlock Grid.Row=\"{startRow + 3}\" Grid.Column=\"0\" Text=\"Length\" />\r\n" +
+                $"                    <TextBlock Grid.Row=\"{startRow + 4}\" Grid.Column=\"0\" Text=\"Cut length\" />\r\n" +
+                $"                    <TextBlock Grid.Row=\"{startRow + 5}\" Grid.Column=\"0\" Text=\"Shape\" />\r\n" +
+                $"                    <TextBlock Grid.Row=\"{startRow + 6}\" Grid.Column=\"0\" Text=\"Dist X\" />\r\n" +
+                $"                    <TextBlock Grid.Row=\"{startRow + 7}\" Grid.Column=\"0\" Text=\"Dist Y\" />\r\n" +
+                $"                    <TextBlock Grid.Row=\"{startRow + 8}\" Grid.Column=\"0\" Text=\"Number of bolts\" />\r\n" +
+                $"                    <TextBlock Grid.Row=\"{startRow + 9}\" Grid.Column=\"0\" Text=\"Diameter\" />");
+
+            for (int i = 0; i < studs.Length; i++) {
+                var filterColumn = i * 4 + 2;
+                var attribute = studs[i];
+                var property = ToPropertyNameStyle(attribute);
+
+                if (!onlyOne) {
+                    builder.AppendLine(
+                        $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"{filterColumn + 1}\" HorizontalAlignment=\"Center\" Text=\"{property}\" />");
+                }
+
+                builder.AppendLine(
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{startRow + 0}\" Grid.Column=\"{filterColumn}\" AttributeName=\"S{property}STD\" />\r\n" +
+                    $"                    <tsuic:WpfBoltCatalogStandard x:Name=\"Stud{property}StdCatalog\" Grid.Row=\"{startRow + 0}\" Grid.Column=\"{filterColumn + 1}\" SelectedItem=\"{{Binding Stud{property}Standard, Mode=TwoWay}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{startRow + 1}\" Grid.Column=\"{filterColumn}\" AttributeName=\"S{property}SIZE\" />\r\n" +
+                    $"                    <tsuic:WpfBoltCatalogSize Grid.Row=\"{startRow + 1}\" Grid.Column=\"{filterColumn + 1}\" SelectedItem=\"{{Binding Stud{property}Size, Mode=TwoWay}}\" ItemsSource=\"{{Binding Path=BoltSizes, ElementName=Stud{property}StdCatalog}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{startRow + 2}\" Grid.Column=\"{filterColumn}\" AttributeName=\"S{property}TYPE\" />\r\n" +
+                    $"                    <ComboBox Grid.Row=\"{startRow + 2}\" Grid.Column=\"{filterColumn + 1}\" SelectedIndex=\"{{Binding Stud{property}Type, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltTypeSet}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{startRow + 3}\" Grid.Column=\"{filterColumn}\" AttributeName=\"S{property}LEN\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"{startRow + 3}\" Grid.Column=\"{filterColumn + 1}\" Text=\"{{Binding Stud{property}Length, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{startRow + 4}\" Grid.Column=\"{filterColumn}\" AttributeName=\"S{property}CLEN\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"{startRow + 4}\" Grid.Column=\"{filterColumn + 1}\" Text=\"{{Binding Stud{property}CutLength, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{startRow + 5}\" Grid.Column=\"{filterColumn}\" AttributeName=\"S{property}SHAPE\" />\r\n" +
+                    $"                    <ComboBox Grid.Row=\"{startRow + 5}\" Grid.Column=\"{filterColumn + 1}\" SelectedIndex=\"{{Binding Stud{property}Shape, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource BoltShapeSet}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{startRow + 6}\" Grid.Column=\"{filterColumn}\" AttributeName=\"S{property}DISTX\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"{startRow + 6}\" Grid.Column=\"{filterColumn + 1}\" Text=\"{{Binding Stud{property}DistX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{startRow + 7}\" Grid.Column=\"{filterColumn}\" AttributeName=\"S{property}DISTY\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"{startRow + 7}\" Grid.Column=\"{filterColumn + 1}\" Text=\"{{Binding Stud{property}DistY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{startRow + 8}\" Grid.Column=\"{filterColumn}\" AttributeName=\"S{property}NUM\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"{startRow + 8}\" Grid.Column=\"{filterColumn + 1}\" Text=\"{{Binding Stud{property}NumberOfBolts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{startRow + 9}\" Grid.Column=\"{filterColumn}\" AttributeName=\"S{property}DIAM\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"{startRow + 9}\" Grid.Column=\"{filterColumn + 1}\" Text=\"{{Binding Stud{property}Diameter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />");
+            }
+
+            builder.AppendLine(
+                $"                </Grid>\r\n" +
+                $"            </TabItem>");
 
             return builder.ToString();
         }
 
         private static string XamlWeldsBody(ArgumentsDictionary<IdSet> arguments) {
-            var builder = new StringBuilder();
-
             var welds = arguments
                 .Where(kvp => kvp.Key is "WeldAttribute")
                 .SelectMany(kvp => kvp.Value)
                 .ToArray();
             if (!welds.Any()) {
-                return builder.ToString();
+                return string.Empty;
             }
 
+            var builder = new StringBuilder();
             builder.AppendLine(
                 $"            <TabItem Header=\"Welds\">\r\n" +
                 $"                <Grid>\r\n" +

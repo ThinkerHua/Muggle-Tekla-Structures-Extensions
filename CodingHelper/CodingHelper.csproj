@@ -8,7 +8,7 @@
         <IsRoslynComponent>true</IsRoslynComponent>
         <PackageId>Muggle.TsExtensions.CodingHelper</PackageId>
         <Title>Tekla Structures OpenAPI development helper</Title>
-        <Version>3.0.0-beta.2</Version>
+        <Version>3.0.0-beta.3</Version>
         <Authors>Huang YongXing</Authors>
         <Description>Generate fields and utility methods for plugin data class, fields for plugin class, properties for view model class, and a simple user interface for plugin.
         为组件数据类生成字段和实用方法，为组件类生成字段，为视图模型类生成属性，为组件生成简易的用户界面。</Description>
@@ -22,11 +22,11 @@
         <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
         <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
         <PackageReleaseNotes>
-            1. Fixed the issue where the INP interface stud circle diameter textbox was misaligned; 
-            2. Added a tip in the Readme about updating the INP interface;
+1. Adding support for WinForm in the UI generation feature;
+2. Adjusting the layout of the WPF user interface;
 
-            1、修复 INP 界面栓钉圆环直径文本框错位的问题; 
-            2、Readme 添加更新 INP 界面的提示;
+1、生成用户界面功能添加对 WinFrom 的支持;
+2、调整 WPF 用户界面的布局;
 		</PackageReleaseNotes>
         <IncludeBuildOutput>false</IncludeBuildOutput>
     </PropertyGroup>
