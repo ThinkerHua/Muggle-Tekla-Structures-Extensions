@@ -53,7 +53,7 @@ ModifyTo\*\<T> 方法用于使用对应的字段编辑给定对象。
 // ====================
 
 [Part("main", Profile = "HM244*175*7*11")]
-[Bolt(1, Shape = Circle, NumberOfBolts = 12, Diameter = 200)]
+[Bolt(1, Shape = 1, NumberOfBolts = 12, Diameter = 200)]
 public partial class PluginData { }
 ~~~
 
@@ -159,7 +159,7 @@ public partial class Plugin : PluginBase
         
         /* ... */
         
-        var main = CreatePartMain<Beam>(); // 创建一个 Beam 类型的对象
+        var main = Data.CreatePartMain<Beam>(); // 创建一个 Beam 类型的对象
         main.StartPoint = p1;
         main.EndPoint = p2;
         main.Insert();
@@ -167,16 +167,16 @@ public partial class Plugin : PluginBase
         /* ... */
         
         Beam beam = /* ... */ // 通过其他途径创建一个 Beam 类型的对象
-        ModifyToPartMain(ref beam);
+        Data.ModifyToPartMain(ref beam);
         beam.Insert();
         
         /* ... */
         
         BoltGroup bolt = Data.Bolt1Shape switch 
         {
-            1 => CreateBolt1<BoltCircle>(),
-            2 => CreateBolt1<BoltXYList>(),
-            _ => CreateBolt1<BoltArray>()
+            1 => Data.CreateBolt1<BoltCircle>(),
+            2 => Data.CreateBolt1<BoltXYList>(),
+            _ => Data.CreateBolt1<BoltArray>()
         };
         bolt.PartToBoltTo = main;
         bolt.PartToBeBolted = somePart;

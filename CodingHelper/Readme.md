@@ -57,7 +57,7 @@ Use the attributes in the plugin data class like this:
 // ====================
 
 [Part("main", Profile = "HM244*175*7*11")]
-[Bolt(1, Shape = Circle, NumberOfBolts = 12, Diameter = 200)]
+[Bolt(1, Shape = 1, NumberOfBolts = 12, Diameter = 200)]
 public partial class PluginData { }
 ~~~
 
@@ -163,7 +163,7 @@ public partial class Plugin : PluginBase
         
         /* ... */
         
-        var main = CreatePartMain<Beam>(); // Create an object of type Beam
+        var main = Data.CreatePartMain<Beam>(); // Create an object of type Beam
         main.StartPoint = p1;
         main.EndPoint = p2;
         main.Insert();
@@ -171,16 +171,16 @@ public partial class Plugin : PluginBase
         /* ... */
         
         Beam beam = /* ... */ // Create an object of type Beam through other means
-        ModifyToPartMain(ref beam);
+        Data.ModifyToPartMain(ref beam);
         beam.Insert();
         
         /* ... */
         
         BoltGroup bolt = Data.Bolt1Shape switch 
         {
-            1 => CreateBolt1<BoltCircle>(),
-            2 => CreateBolt1<BoltXYList>(),
-            _ => CreateBolt1<BoltArray>()
+            1 => Data.CreateBolt1<BoltCircle>(),
+            2 => Data.CreateBolt1<BoltXYList>(),
+            _ => Data.CreateBolt1<BoltArray>()
         };
         bolt.PartToBoltTo = main;
         bolt.PartToBeBolted = somePart;
