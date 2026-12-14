@@ -8,10 +8,15 @@
         <IsRoslynComponent>true</IsRoslynComponent>
         <PackageId>Muggle.TsExtensions.CodingHelper</PackageId>
         <Title>Tekla Structures OpenAPI development helper</Title>
-        <Version>3.0.0-beta.3</Version>
+        <Version>3.0.0</Version>
         <Authors>Huang YongXing</Authors>
-        <Description>Generate fields and utility methods for plugin data class, fields for plugin class, properties for view model class, and a simple user interface for plugin.
-        为组件数据类生成字段和实用方法，为组件类生成字段，为视图模型类生成属性，为组件生成简易的用户界面。</Description>
+        <Description>
+Generate fields and utility methods for plugin data class;
+Generate fields for plugin class;
+Generate properties for view model class;
+Generate a simple user interface for plugin.
+
+为组件数据类生成字段和实用方法；为组件类生成字段；为视图模型类生成属性；为组件生成简易的用户界面。</Description>
         <Copyright>© 2026 Huang YongXing</Copyright>
         <PackageIcon>Assets/logo.png</PackageIcon>
         <PackageProjectUrl>https://github.com/ThinkerHua/Muggle-Tekla-Structures-Extensions</PackageProjectUrl>
@@ -22,11 +27,40 @@
         <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
         <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
         <PackageReleaseNotes>
-1. Adding support for WinForm in the UI generation feature;
-2. Adjusting the layout of the WPF user interface;
+1. Added a UI generation feature that supports INP, WinForm, and WPF types.
+2. The previous three sets of registration fields/properties and default values attributes have been combined into one set, making it easier to use.
+    Previously:
+    *FieldsAttribute applied to plugin data class to register fields;
+    *FieldDefaultValuesAttribute applied to plugin class to register default values;
+    *PropertiesAttribute applied to view model class to register properties and default values.
+    Now:
+    Only one set of *Attribute is needed, applied to plugin data class and view model class. 
+    The generator automatically determines whether to generate fields and default values or properties and default values based on whether the class implements the INotifyPropertyChanged interface.
+    Since the default values registration is now done entirely in the plugin data class, these attributes are no longer needed on plugin class. 
+    Methods that were previously generated in plugin class, like SetDataToDefaultIfUnset (renamed to SetFieldsToDefaultIfUnset), Create*&lt;T>, and ModifyTo*&lt;T>, are now generated in the plugin data class. 
+    Also, issues with CreateBolt*&lt;T> and ModifyToBolt*&lt;T> not setting the BlindHoleDepth value have been fixed.
+3. No longer distinguishing between Bolt and BoltCircle; all functionality is unified under BoltAttribute. 
+    Added Shape, NumberOfBolts, and Diameter fields/properties to BoltAttribute, which determine whether to use DistX and DistY or NumberOfBolts and Diameter based on the Shape value.
+4. Although Stud fields/properties are fully available in Bolt, for compatibility with INP UI, a StudAttribute has been specially added.
+5. Added support for weld properties PrefixAboveLine, PrefixBelowLine, AdditionalSizeAbove, and AdditionalSizeBelow.
+6. The previous FieldsFromAttribute has been renamed to FieldsFromDataAttribute and no longer requires passing the data class type as a parameter.
+7. Adjusted the validation method for Distance-type properties in the view model. In previous versions, if the default value was set to something other than 0.0, the UI could not set the value to 0.0.
 
-1、生成用户界面功能添加对 WinFrom 的支持;
-2、调整 WPF 用户界面的布局;
+1、添加生成用户界面功能，支持 INP、WinForm、WPF 三种类型。
+2、原先三套注册字段/属性和默认值的特性，合并为一套，更易于使用。
+    原先：
+    *FieldsAttribute 应用于组件数据类上，以注册字段；
+    *FieldDefaultValuesAttribute 应用于组件类上，以注册默认值；
+    *PropertiesAttribute 应用于视图模型类上，以注册属性和默认值。
+    现在：
+    只需要一套 *Attribute 应用于组件数据类和视图模型上，生成器自动根据类是否实现了 INotifyPropertyChanged 接口决定生成字段及默认值还是属性及默认值。
+    由于现在注册默认值功能在组件数据类上一并完成，组件类上不再需要应用此系列特性，原先在组件类中生成的 SetDataToDefaultIfUnset（重命名为 SetFieldsToDefaultIfUnset）、Create*&lt;T> 和 ModifyTo*&lt;T> 方法，现在移至组件数据类中生成， 且修复了 CreateBolt*&lt;T> 和 ModifyToBolt*&lt;T> 方法未设置 BlindHoleDepth 值的问题。
+3、现在不再区分 Bolt 和 BoltCircle，所有功能统一至 BoltAttribute；
+    为 BoltAttribute 添加了 Shape, NumberOfBolts, Diameter 三个字段/属性，可根据 Shape 值来确定是使用 DistX 和 DistY 还是 NumberOfBolts 和 Diameter。
+4、虽然 Stud 的字段/属性在 Bolt 中已全部能够提供，但为了兼容 INP 类型用户界面，特别添加了 StudAttribute 特性。
+5、添加对焊缝属性 PrefixAboveLine，PrefixBelowLine，AdditionalSizeAbove，AdditionalSizeBelow 的支持;
+6、原先的 FieldsFromAttribute 重命名为 FieldsFromDataAttribute，且不再需要传入数据类类型参数。
+7、调整视图模型中 Distance 类型属性值有效性验证的方法（先前版本中如果设置了默认值为非 0.0，那么用户界面中将无法设置值为 0.0）。
 		</PackageReleaseNotes>
         <IncludeBuildOutput>false</IncludeBuildOutput>
     </PropertyGroup>
