@@ -167,32 +167,5 @@ namespace Muggle.TsExtensions.Common {
 
             return true;
         }
-
-        /// <summary>
-        /// <inheritdoc cref="Enum.Parse(Type, string)" />
-        /// </summary>
-        /// <param name="value"><inheritdoc cref="Enum.Parse(Type, string)" path="/param[2]"/></param>
-        /// <typeparam name="T"><inheritdoc cref="Enum.Parse(Type, string)" path="/param[1]"/></typeparam>
-        /// <returns><typeparamref name="T"/> 类型的对象。</returns>
-        public static T EnumParse<T>(string value) where T : Enum {
-            T result;
-            try {
-                result = (T)Enum.Parse(typeof(T), value, true);
-            } catch (Exception e) when (e is ArgumentException or OverflowException) {
-                result = default;
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// 将枚举常数的数字值转换成等效的枚举对象。
-        /// </summary>
-        /// <param name="value">枚举常数的数字值。</param>
-        /// <typeparam name="T"><inheritdoc cref="Enum.Parse(Type, string)" path="/param[1]"/></typeparam>
-        /// <returns><typeparamref name="T"/> 类型的对象。</returns>
-        public static T EnumParse<T>(int value) where T : Enum {
-            return EnumParse<T>(value.ToString());
-        }
     }
 }
