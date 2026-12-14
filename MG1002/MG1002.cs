@@ -268,8 +268,8 @@ public partial class MG1002 : ConnectionBase {
         #region 创建端板、柱末端对齐
 
         var e1 = Math.Sqrt(Math.Pow(_plateEndThickness, 2) + Math.Pow(_plateEndHeight * 0.5, 2));
-        var secLBotLineInside = secLBotLine.Offset(prfSecL.t2, LineExtension.OffsetDirection.Left);
-        var secRBotLineInside = secRBotLine.Offset(prfSecR.t2, LineExtension.OffsetDirection.Right);
+        var secLBotLineInside = secLBotLine.Offset(prfSecL.t2, LineExtension.OffsetDirections.Left);
+        var secRBotLineInside = secRBotLine.Offset(prfSecR.t2, LineExtension.OffsetDirections.Right);
         var positionOfTriangle = Geometry3dOperation.PositionOfTriangleOnLines(
             (secLBotLineInside, secRBotLineInside, primCenterLine),
             (e1, e1, _plateEndHeight));
@@ -330,8 +330,8 @@ public partial class MG1002 : ConnectionBase {
 
         #region 创建拼接腹板、梁末端对齐、切割
 
-        var secLTopLineInside = secLTopLine.Offset(prfSecL.t1, LineExtension.OffsetDirection.Right);
-        var secRTopLineInside = secRTopLine.Offset(prfSecR.t1, LineExtension.OffsetDirection.Left);
+        var secLTopLineInside = secLTopLine.Offset(prfSecL.t1, LineExtension.OffsetDirections.Right);
+        var secRTopLineInside = secRTopLine.Offset(prfSecR.t1, LineExtension.OffsetDirections.Left);
 
         p2 = endPlateTopLine.Origin + secLBotLineInside.Direction.GetNormal(-_distWebFlangeSeam);
         p1 = Projection.PointToLine(p2, secLTopLineInside);
@@ -378,7 +378,7 @@ public partial class MG1002 : ConnectionBase {
 
         var vertLeftLine = new Line(IntersectionExtension.LineToLine(primLeftLine, endPlateBotLine).StartPoint, axisY);
         var vertLeftLineOffset = vertLeftLine
-            .Offset(_plateVerticalThickness, LineExtension.OffsetDirection.Right);
+            .Offset(_plateVerticalThickness, LineExtension.OffsetDirections.Right);
 
         p1 = IntersectionExtension.LineToLine(vertLeftLine, secLTopLineInside).StartPoint;
         p2 = IntersectionExtension.LineToLine(vertLeftLine, endPlateTopLine).StartPoint;
@@ -421,7 +421,7 @@ public partial class MG1002 : ConnectionBase {
         var vertRightLine =
             new Line(IntersectionExtension.LineToLine(primRightLine, endPlateBotLine).StartPoint, axisY);
         var vertRightLineOffset = vertRightLine
-            .Offset(_plateVerticalThickness, LineExtension.OffsetDirection.Left);
+            .Offset(_plateVerticalThickness, LineExtension.OffsetDirections.Left);
 
         p1 = IntersectionExtension.LineToLine(vertRightLine, secRTopLineInside).StartPoint;
         p2 = IntersectionExtension.LineToLine(vertRightLine, endPlateTopLine).StartPoint;
@@ -477,23 +477,23 @@ public partial class MG1002 : ConnectionBase {
 
         var diagLine = new Line(
             IntersectionExtension.LineToLine(diagIntersectSecL ? secLTopLineInside : secRTopLineInside,
-                    vertLeftLine.Offset(_diagonalPos1, LineExtension.OffsetDirection.Right))
+                    vertLeftLine.Offset(_diagonalPos1, LineExtension.OffsetDirections.Right))
                 .StartPoint,
             IntersectionExtension.LineToLine(endPlateTopLine,
-                    vertRightLine.Offset(_diagonalPos2, LineExtension.OffsetDirection.Left))
+                    vertRightLine.Offset(_diagonalPos2, LineExtension.OffsetDirections.Left))
                 .StartPoint);
         p1 = diagIntersectSecL
             ? IntersectionExtension.LineToLine(secLTopLineInside,
-                    diagLine.Offset(_plateDiagonalThickness * 0.5, LineExtension.OffsetDirection.Left))
+                    diagLine.Offset(_plateDiagonalThickness * 0.5, LineExtension.OffsetDirections.Left))
                 .StartPoint
             : IntersectionExtension.LineToLine(secRTopLineInside,
-                    diagLine.Offset(_plateDiagonalThickness * 0.5, LineExtension.OffsetDirection.Right))
+                    diagLine.Offset(_plateDiagonalThickness * 0.5, LineExtension.OffsetDirections.Right))
                 .StartPoint;
         p2 = IntersectionExtension.LineToLine(endPlateTopLine,
                 diagLine.Offset(_plateDiagonalThickness * 0.5,
                     diagIntersectSecL
-                        ? LineExtension.OffsetDirection.Right
-                        : LineExtension.OffsetDirection.Left))
+                        ? LineExtension.OffsetDirections.Right
+                        : LineExtension.OffsetDirections.Left))
             .StartPoint;
         p1 = Projection.PointToLine(p1, diagLine);
         p2 = Projection.PointToLine(p2, diagLine);
@@ -534,10 +534,10 @@ public partial class MG1002 : ConnectionBase {
 
         p1 = IntersectionExtension.LineToLine(endPlateBotLine, primLeftLine).StartPoint;
         p2 = IntersectionExtension.LineToLine(endPlateBotLine,
-                vertLeftLine.Offset(_plateFlangeStifBreadth, LineExtension.OffsetDirection.Left))
+                vertLeftLine.Offset(_plateFlangeStifBreadth, LineExtension.OffsetDirections.Left))
             .StartPoint;
         p4 = IntersectionExtension.LineToLine(primLeftLine,
-                endPlateBotLine.Offset(_plateFlangeStifHeight, LineExtension.OffsetDirection.Right))
+                endPlateBotLine.Offset(_plateFlangeStifHeight, LineExtension.OffsetDirections.Right))
             .StartPoint;
 
         cp1 = new ContourPoint(p1, Data.CreateChamferStifInside());
@@ -547,8 +547,8 @@ public partial class MG1002 : ConnectionBase {
         ArrayList contours;
         if (_flangeStifKind != 0) {
             p3 = IntersectionExtension.LineToLine(
-                    vertLeftLine.Offset(_plateFlangeStifBreadth, LineExtension.OffsetDirection.Left),
-                    endPlateBotLine.Offset(_plateFlangeStifHeight, LineExtension.OffsetDirection.Right))
+                    vertLeftLine.Offset(_plateFlangeStifBreadth, LineExtension.OffsetDirections.Left),
+                    endPlateBotLine.Offset(_plateFlangeStifHeight, LineExtension.OffsetDirections.Right))
                 .StartPoint;
             cp3 = new ContourPoint(p3, Data.CreateChamferStifOutside());
 
@@ -563,10 +563,10 @@ public partial class MG1002 : ConnectionBase {
 
         p1 = IntersectionExtension.LineToLine(endPlateBotLine, primRightLine).StartPoint;
         p2 = IntersectionExtension.LineToLine(endPlateBotLine,
-                vertRightLine.Offset(_plateFlangeStifBreadth, LineExtension.OffsetDirection.Right))
+                vertRightLine.Offset(_plateFlangeStifBreadth, LineExtension.OffsetDirections.Right))
             .StartPoint;
         p4 = IntersectionExtension.LineToLine(primRightLine,
-                endPlateBotLine.Offset(_plateFlangeStifHeight, LineExtension.OffsetDirection.Right))
+                endPlateBotLine.Offset(_plateFlangeStifHeight, LineExtension.OffsetDirections.Right))
             .StartPoint;
 
         cp1 = new ContourPoint(p1, Data.CreateChamferStifInside());
@@ -575,8 +575,8 @@ public partial class MG1002 : ConnectionBase {
 
         if (_flangeStifKind != 0) {
             p3 = IntersectionExtension.LineToLine(
-                    vertRightLine.Offset(_plateFlangeStifBreadth, LineExtension.OffsetDirection.Right),
-                    endPlateBotLine.Offset(_plateFlangeStifHeight, LineExtension.OffsetDirection.Right))
+                    vertRightLine.Offset(_plateFlangeStifBreadth, LineExtension.OffsetDirections.Right),
+                    endPlateBotLine.Offset(_plateFlangeStifHeight, LineExtension.OffsetDirections.Right))
                 .StartPoint;
             cp3 = new ContourPoint(p3, Data.CreateChamferStifOutside());
 

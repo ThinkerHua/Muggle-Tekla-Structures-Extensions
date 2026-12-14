@@ -29,14 +29,14 @@ using TSMUI = Tekla.Structures.Model.UI;
 namespace Muggle.TsExtensions.MainWindow.ViewModels {
     public partial class ThreeDimensionalRotationViewModel : ViewModelBase {
 
-        public enum Axis {
+        public enum AxisTypes {
             PartCsAxisX,
             PartCsAxisY,
             PartCsAxisZ,
             ManualSelect,
         }
 
-        public enum Angle {
+        public enum AngleTypes {
             AngleValue,
             ManualSelect,
         }
@@ -48,10 +48,10 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
         private readonly IMessageBoxService messageBoxService;
 
         [ObservableProperty]
-        private Axis axisType = Axis.PartCsAxisX;
+        private AxisTypes axisType = AxisTypes.PartCsAxisX;
 
         [ObservableProperty]
-        private Angle angleType = Angle.AngleValue;
+        private AngleTypes angleType = AngleTypes.AngleValue;
 
         [ObservableProperty]
         private double degrees = 90.0;
@@ -76,7 +76,7 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
             }
         }
 
-        private void Action(Axis axis, Angle angle, double degrees, bool targetDirectionIsNormalOfPlane) {
+        private void Action(AxisTypes axis, AngleTypes angle, double degrees, bool targetDirectionIsNormalOfPlane) {
             if (!model.GetConnectionStatus()) throw new InvalidOperationException(App.NotConnected);
 
             var selectedObjects = picker.PickObjects(Picker.PickObjectsEnum.PICK_N_OBJECTS, "选择要旋转的对象。");
@@ -91,7 +91,7 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
             Matrix matrix = null;
             Point origin = null, directionPoint = null;
             switch (axis) {
-            case Axis.ManualSelect:
+            case AxisTypes.ManualSelect:
                 origin = picker.PickPoint("选择旋转轴的起点。");
                 directionPoint = picker.PickPoint("选择旋转轴的方向。", origin);
                 var direction = new Vector(directionPoint - origin);
@@ -109,13 +109,13 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
 
                 partCS = modelObject.GetCoordinateSystem();
                 switch (axis) {
-                case Axis.PartCsAxisX:
+                case AxisTypes.PartCsAxisX:
                     line = new Line(partCS.Origin, partCS.AxisX);
                     break;
-                case Axis.PartCsAxisY:
+                case AxisTypes.PartCsAxisY:
                     line = new Line(partCS.Origin, partCS.AxisY);
                     break;
-                case Axis.PartCsAxisZ:
+                case AxisTypes.PartCsAxisZ:
                     line = new Line(partCS.Origin, partCS.AxisX.Cross(partCS.AxisY));
                     break;
                 default:
@@ -125,10 +125,10 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
             }
 
             switch (angle) {
-            case Angle.AngleValue:
+            case AngleTypes.AngleValue:
                 matrix = MatrixFactoryExtension.Rotate(line, degrees * Math.PI / 180.0);
                 break;
-            case Angle.ManualSelect:
+            case AngleTypes.ManualSelect:
                 var pointStart = picker.PickPoint("选择旋转起始方向。", directionPoint);
                 var directionStart = new Vector(pointStart - Projection.PointToLine(pointStart, line));
                 if (directionStart.IsZero()) {

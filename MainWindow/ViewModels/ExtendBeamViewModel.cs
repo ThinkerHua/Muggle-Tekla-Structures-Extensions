@@ -31,7 +31,7 @@ using UiSelector = Tekla.Structures.Model.UI.ModelObjectSelector;
 
 namespace Muggle.TsExtensions.MainWindow.ViewModels {
     public partial class ExtendBeamViewModel : ViewModelBase {
-        public enum ExtendPosition {
+        public enum ExtendPositions {
             MiddlePlane,
             BoundingBoxPlane,
             Surface,
@@ -61,13 +61,13 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
 
         [ObservableProperty] private double _tolerance;
 
-        [ObservableProperty] private ExtendPosition _extendToSteelBeamPosition;
+        [ObservableProperty] private ExtendPositions _extendToSteelBeamPosition;
 
-        [ObservableProperty] private ExtendPosition _extendToSteelColumnPosition;
+        [ObservableProperty] private ExtendPositions _extendToSteelColumnPosition;
 
-        [ObservableProperty] private ExtendPosition _extendToConcreteBeamPosition;
+        [ObservableProperty] private ExtendPositions _extendToConcreteBeamPosition;
 
-        [ObservableProperty] private ExtendPosition _extendToConcreteColumnPosition;
+        [ObservableProperty] private ExtendPositions _extendToConcreteColumnPosition;
 
         public ExtendBeamViewModel(IMessageBoxService messageBoxService) {
             this._messageBoxService = messageBoxService;
@@ -76,10 +76,10 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
             _picker = new Picker();
             _uiSelector = new UiSelector();
             Tolerance = 100;
-            ExtendToSteelBeamPosition = ExtendPosition.MiddlePlane;
-            ExtendToSteelColumnPosition = ExtendPosition.MiddlePlane;
-            ExtendToConcreteBeamPosition = ExtendPosition.BoundingBoxPlane;
-            ExtendToConcreteColumnPosition = ExtendPosition.BoundingBoxPlane;
+            ExtendToSteelBeamPosition = ExtendPositions.MiddlePlane;
+            ExtendToSteelColumnPosition = ExtendPositions.MiddlePlane;
+            ExtendToConcreteBeamPosition = ExtendPositions.BoundingBoxPlane;
+            ExtendToConcreteColumnPosition = ExtendPositions.BoundingBoxPlane;
         }
 
         [RelayCommand]
@@ -219,12 +219,12 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
         }
 
         private Point DestinationPoint(Point sourcePoint, Point anotherPoint, Part nearbyPart,
-            CoordinateSystem nearbyPartCs, double nearbyPartLength, ExtendPosition extendPosition) {
+            CoordinateSystem nearbyPartCs, double nearbyPartLength, ExtendPositions extendPosition) {
             var beamLine = new Line(sourcePoint, anotherPoint);
 
             Point intersection = null;
             switch (extendPosition) {
-            case ExtendPosition.MiddlePlane:
+            case ExtendPositions.MiddlePlane:
                 var gPlane = new GeometricPlane(nearbyPartCs);
                 intersection = Intersection.LineToPlane(beamLine, gPlane);
                 if (intersection == null) {
@@ -234,7 +234,7 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
                 }
 
                 break;
-            case ExtendPosition.BoundingBoxPlane:
+            case ExtendPositions.BoundingBoxPlane:
                 double width = 0, height = 0;
                 if (!nearbyPart.GetReportProperty("WIDTH", ref width))
                     if (!nearbyPart.GetReportProperty("PROFILE.WIDTH", ref width))
@@ -253,7 +253,7 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
                 intersection = obb.IntersectionPointsWith(beamLine)
                     .OrderBy(p => Distance.PointToPoint(anotherPoint, p)).FirstOrDefault();
                 break;
-            case ExtendPosition.Surface:
+            case ExtendPositions.Surface:
                 var solid = nearbyPart.GetSolid(Solid.SolidCreationTypeEnum.RAW);
                 var extraVector = new Vector(sourcePoint - anotherPoint).GetNormal(10000);
 

@@ -240,9 +240,9 @@ public partial class MJ5001 : PluginBase {
         var axisZ = new TsG3d.Vector(0, 0, 1);
 
         var beamTopLine = new TsG3d.Line(origin + axisY * (beamProfile.H * 0.5), axisX);
-        var beamTopInsideLine = beamTopLine.Offset(beamProfile.T, LineExtension.OffsetDirection.Right);
+        var beamTopInsideLine = beamTopLine.Offset(beamProfile.T, LineExtension.OffsetDirections.Right);
         var beamBottomLine = new TsG3d.Line(origin - axisY * (beamProfile.H * 0.5), axisX);
-        var beamBottomInsideLine = beamBottomLine.Offset(beamProfile.T, LineExtension.OffsetDirection.Left);
+        var beamBottomInsideLine = beamBottomLine.Offset(beamProfile.T, LineExtension.OffsetDirections.Left);
 
         var beamTp = Model.GetWorkPlaneHandler().GetCurrentTransformationPlane();
 

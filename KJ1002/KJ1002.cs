@@ -423,35 +423,35 @@ public partial class KJ1002 : ConnectionBase {
             new Vector(-Math.Cos(braceBeamAngle), Math.Sin(braceBeamAngle), 0));
 
         var p = IntersectionExtension.LineToLine(
-                beamLine.Offset(beamWidth * 0.5 + clearance, LineExtension.OffsetDirection.Left),
-                braceLine.Offset(braceWidth * 0.5, LineExtension.OffsetDirection.Left))
+                beamLine.Offset(beamWidth * 0.5 + clearance, LineExtension.OffsetDirections.Left),
+                braceLine.Offset(braceWidth * 0.5, LineExtension.OffsetDirections.Left))
             .StartPoint;
 
         var axisZ = new Vector(0, 0, 1);
         var endLine = new Line(p + braceLine.Direction * coincidentLength, braceLine.Direction.Cross(axisZ));
         var p0 = IntersectionExtension.LineToLine(
                 endLine,
-                braceLine.Offset(braceWidth * 0.5 + extendedDistance, LineExtension.OffsetDirection.Left))
+                braceLine.Offset(braceWidth * 0.5 + extendedDistance, LineExtension.OffsetDirections.Left))
             .StartPoint;
 
         var radians2 = Math.PI - braceBeamAngle - 30.0 / 180.0 * Math.PI;
         var hypotenuseLine = new Line(p0, new Vector(Math.Cos(radians2), Math.Sin(radians2), 0));
         var p1 = IntersectionExtension.LineToLine(
                 hypotenuseLine,
-                beamLine.Offset(beamWidth * 0.5, LineExtension.OffsetDirection.Left))
+                beamLine.Offset(beamWidth * 0.5, LineExtension.OffsetDirections.Left))
             .StartPoint;
 
         var p2 = new Point(p1.X, beamWebThickness * 0.5, 0);
 
         var p4 = IntersectionExtension.LineToLine(
-                beamLine.Offset(beamWidth * 0.5, LineExtension.OffsetDirection.Left),
-                braceLine.Offset(braceWidth * 0.5 + extendedDistance, LineExtension.OffsetDirection.Right))
+                beamLine.Offset(beamWidth * 0.5, LineExtension.OffsetDirections.Left),
+                braceLine.Offset(braceWidth * 0.5 + extendedDistance, LineExtension.OffsetDirections.Right))
             .StartPoint;
         var p3 = new Point(p4.X, beamWebThickness * 0.5, 0);
 
         var p5 = IntersectionExtension.LineToLine(
                 endLine,
-                braceLine.Offset(braceWidth * 0.5 + extendedDistance, LineExtension.OffsetDirection.Right))
+                braceLine.Offset(braceWidth * 0.5 + extendedDistance, LineExtension.OffsetDirections.Right))
             .StartPoint;
 
         if (braceOnRight) {

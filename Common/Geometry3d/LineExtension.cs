@@ -25,7 +25,7 @@ namespace Muggle.TsExtensions.Common.Geometry3d {
         /// <summary>
         /// 偏移方向。
         /// </summary>
-        public enum OffsetDirection {
+        public enum OffsetDirections {
             /// <summary>
             /// 向左偏移。
             /// </summary>
@@ -44,7 +44,7 @@ namespace Muggle.TsExtensions.Common.Geometry3d {
         /// <param name="direction">偏移方向，向左或向右。</param>
         /// <returns>偏移后的直线。</returns>
         /// <exception cref="ArgumentNullException"></exception>
-        public static Line Offset(this Line line, double distance, OffsetDirection direction) {
+        public static Line Offset(this Line line, double distance, OffsetDirections direction) {
             if (line is null) {
                 throw new ArgumentNullException(nameof(line));
             }

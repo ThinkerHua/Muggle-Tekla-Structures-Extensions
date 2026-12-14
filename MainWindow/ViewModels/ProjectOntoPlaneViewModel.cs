@@ -28,13 +28,13 @@ using ModelObjectSelector = Tekla.Structures.Model.UI.ModelObjectSelector;
 
 namespace Muggle.TsExtensions.MainWindow.ViewModels {
     public partial class ProjectOntoPlaneViewModel : ViewModelBase {
-        public enum ProjectionDirection {
+        public enum ProjectionDirections {
             Perpendicular,
             GlobalZ,
             Manually,
         }
 
-        public enum WayToGetPlane {
+        public enum WaysToGetPlane {
             PickFace,
             Pick3Points,
         }
@@ -44,15 +44,15 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
         private ModelObjectSelector UiSelector { get; }
         private IMessageBoxService MessageBox { get; }
 
-        [ObservableProperty] private ProjectionDirection _directionType;
+        [ObservableProperty] private ProjectionDirections _directionType;
 
-        [ObservableProperty] private WayToGetPlane _getPlaneType;
+        [ObservableProperty] private WaysToGetPlane _getPlaneType;
 
         [ObservableProperty] private bool _makeSolidUnderPlane;
 
         public ProjectOntoPlaneViewModel(IMessageBoxService messageBox) {
-            DirectionType = ProjectionDirection.GlobalZ;
-            GetPlaneType = WayToGetPlane.PickFace;
+            DirectionType = ProjectionDirections.GlobalZ;
+            GetPlaneType = WaysToGetPlane.PickFace;
             MakeSolidUnderPlane = false;
 
             Model = new Model();
@@ -76,7 +76,7 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
 
                 Point[] points = new Point[3];
                 switch (GetPlaneType) {
-                case WayToGetPlane.PickFace:
+                case WaysToGetPlane.PickFace:
                     var input = Picker.PickFace();
 
                     foreach (InputItem item in input) {
@@ -91,7 +91,7 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
                     }
 
                     break;
-                case WayToGetPlane.Pick3Points:
+                case WaysToGetPlane.Pick3Points:
                 default:
 
                     points[0] = Picker.PickPoint();
@@ -107,10 +107,10 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
 
                 Vector direction;
                 switch (DirectionType) {
-                case ProjectionDirection.Perpendicular:
+                case ProjectionDirections.Perpendicular:
                     direction = plane.Normal;
                     break;
-                case ProjectionDirection.GlobalZ:
+                case ProjectionDirections.GlobalZ:
                     var z = new Vector(0, 0, 1000);
                     if (z.Dot(plane.GetNormal()) == 0.0) {
                         throw new Exception(
@@ -120,7 +120,7 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
 
                     direction = z;
                     break;
-                case ProjectionDirection.Manually:
+                case ProjectionDirections.Manually:
                 default:
                     var p0 = Picker.PickPoint(App.Current.Localization.GetText("albl_pick_origin_point"));
                     var p1 = Picker.PickPoint(
@@ -133,15 +133,15 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
                     switch (selectedObject) {
                     case Beam beam:
                         ProjectBeam(beam, plane, direction,
-                            DirectionType is ProjectionDirection.GlobalZ && MakeSolidUnderPlane);
+                            DirectionType is ProjectionDirections.GlobalZ && MakeSolidUnderPlane);
                         break;
                     case PolyBeam polyBeam:
                         ProjectPolyBeam(polyBeam, plane, direction,
-                            DirectionType is ProjectionDirection.GlobalZ && MakeSolidUnderPlane);
+                            DirectionType is ProjectionDirections.GlobalZ && MakeSolidUnderPlane);
                         break;
                     case ContourPlate contourPlate:
                         ProjectContourPlate(contourPlate, plane, direction,
-                            DirectionType is ProjectionDirection.GlobalZ && MakeSolidUnderPlane);
+                            DirectionType is ProjectionDirections.GlobalZ && MakeSolidUnderPlane);
                         break;
                     }
                 }

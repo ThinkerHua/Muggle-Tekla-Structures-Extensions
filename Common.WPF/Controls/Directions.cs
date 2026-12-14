@@ -9,12 +9,12 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program. If not, see <http://www.gnu.org/licenses/>.
  *==============================================================================
- *  Direction.cs: Indicates the display direction of control.
+ *  Directions.cs: Indicates the display directions of control.
  *  written by Huang YongXing - thinkerhua@hotmail.com
  *==============================================================================*/
 
 namespace Muggle.TsExtensions.Common.WPF.Controls;
 
-public enum Direction {
+public enum Directions {
     Up, Down, Left, Right
 }

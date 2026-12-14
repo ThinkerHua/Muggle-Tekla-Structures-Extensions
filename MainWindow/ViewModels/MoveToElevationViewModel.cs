@@ -28,7 +28,7 @@ using UISelector = Tekla.Structures.Model.UI.ModelObjectSelector;
 
 namespace Muggle.TsExtensions.MainWindow.ViewModels {
     public partial class MoveToElevationViewModel : ViewModelBase {
-        public enum Elevation {
+        public enum Elevations {
             Top,
             Bottom,
             Middle
@@ -49,7 +49,7 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
         private bool _isAbsolutely = true;
 
         [ObservableProperty]
-        private Elevation _elevationType = Elevation.Top;
+        private Elevations _elevationType = Elevations.Top;
 
         public MoveToElevationViewModel(IMessageBoxService messageBoxService) {
             this._messageBoxService = messageBoxService;
@@ -76,13 +76,13 @@ namespace Muggle.TsExtensions.MainWindow.ViewModels {
             var elevation = 0.0;
             foreach (ModelObject obj in mobjects) {
                 switch (ElevationType) {
-                case Elevation.Top:
+                case Elevations.Top:
                     if (!obj.GetLevel(IsAbsolutely, true, out elevation)) continue;
                     break;
-                case Elevation.Bottom:
+                case Elevations.Bottom:
                     if (!obj.GetLevel(IsAbsolutely, false, out elevation)) continue;
                     break;
-                case Elevation.Middle:
+                case Elevations.Middle:
                     if (!obj.GetLevel(IsAbsolutely, true, out elevation)) continue;
                     if (!obj.GetLevel(IsAbsolutely, false, out var bottomElevation)) continue;
 

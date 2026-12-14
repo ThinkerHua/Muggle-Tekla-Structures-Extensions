@@ -58,24 +58,24 @@
     <StackPanel>
         <TextBlock Text="{tsdlg:Loc albl_plane}" />
 
-        <RadioButton GroupName="WayToGetPlane" Content="{tsdlg:Loc albl_pick_face}" IsChecked="{Binding GetPlaneType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ProjectOntoPlaneViewModel+WayToGetPlane.PickFace}, Mode=TwoWay}" />
+        <RadioButton GroupName="WayToGetPlane" Content="{tsdlg:Loc albl_pick_face}" IsChecked="{Binding GetPlaneType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ProjectOntoPlaneViewModel+WaysToGetPlane.PickFace}, Mode=TwoWay}" />
 
-        <RadioButton GroupName="WayToGetPlane" Content="{tsdlg:Loc albl_pick_3_points}" IsChecked="{Binding GetPlaneType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ProjectOntoPlaneViewModel+WayToGetPlane.Pick3Points}, Mode=TwoWay}" />
+        <RadioButton GroupName="WayToGetPlane" Content="{tsdlg:Loc albl_pick_3_points}" IsChecked="{Binding GetPlaneType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ProjectOntoPlaneViewModel+WaysToGetPlane.Pick3Points}, Mode=TwoWay}" />
 
         <Separator />
 
         <TextBlock Text="{tsdlg:Loc albl_projection_direction}" />
 
-        <RadioButton GroupName="ProjectionDirection" Content="{tsdlg:Loc albl_perpendicular}" IsChecked="{Binding DirectionType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ProjectOntoPlaneViewModel+ProjectionDirection.Perpendicular}, Mode=TwoWay}" />
+        <RadioButton GroupName="ProjectionDirection" Content="{tsdlg:Loc albl_perpendicular}" IsChecked="{Binding DirectionType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ProjectOntoPlaneViewModel+ProjectionDirections.Perpendicular}, Mode=TwoWay}" />
 
-        <RadioButton GroupName="ProjectionDirection" Content="{tsdlg:Loc albl_global_Z}" IsChecked="{Binding DirectionType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ProjectOntoPlaneViewModel+ProjectionDirection.GlobalZ}, Mode=TwoWay}" />
+        <RadioButton GroupName="ProjectionDirection" Content="{tsdlg:Loc albl_global_Z}" IsChecked="{Binding DirectionType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ProjectOntoPlaneViewModel+ProjectionDirections.GlobalZ}, Mode=TwoWay}" />
         <CheckBox Margin="24,4,4,4"
                   Visibility="Collapsed"
                   Content="{tsdlg:Loc albl_make_solid_under_plane}"
                   IsChecked="{Binding MakeSolidUnderPlane}"
-                  IsEnabled="{Binding DirectionType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ProjectOntoPlaneViewModel+ProjectionDirection.GlobalZ}}" />
+                  IsEnabled="{Binding DirectionType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ProjectOntoPlaneViewModel+ProjectionDirections.GlobalZ}}" />
 
-        <RadioButton GroupName="ProjectionDirection" Content="{tsdlg:Loc albl_manually_specify}" IsChecked="{Binding DirectionType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ProjectOntoPlaneViewModel+ProjectionDirection.Manually}, Mode=TwoWay}" />
+        <RadioButton GroupName="ProjectionDirection" Content="{tsdlg:Loc albl_manually_specify}" IsChecked="{Binding DirectionType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ProjectOntoPlaneViewModel+ProjectionDirections.Manually}, Mode=TwoWay}" />
 
         <Button Content="{tsdlg:Loc albl_project_onto_plane}" Command="{Binding ProjectBeamOntoPlaneCommand}" />
 

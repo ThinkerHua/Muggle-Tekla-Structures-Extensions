@@ -85,19 +85,19 @@
                      Grid.ColumnSpan="2"
                      HorizontalAlignment="Left"
                      Content="{tsdlg:Loc albl_top}"
-                     IsChecked="{Binding ElevationType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:MoveToElevationViewModel+Elevation.Top}}" />
+                     IsChecked="{Binding ElevationType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:MoveToElevationViewModel+Elevations.Top}}" />
         <RadioButton Grid.Row="3"
                      Grid.Column="0"
                      Grid.ColumnSpan="2"
                      HorizontalAlignment="Center"
                      Content="{tsdlg:Loc albl_middle}"
-                     IsChecked="{Binding ElevationType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:MoveToElevationViewModel+Elevation.Middle}}" />
+                     IsChecked="{Binding ElevationType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:MoveToElevationViewModel+Elevations.Middle}}" />
         <RadioButton Grid.Row="3"
                      Grid.Column="0"
                      Grid.ColumnSpan="2"
                      HorizontalAlignment="Right"
                      Content="{tsdlg:Loc albl_bottom}"
-                     IsChecked="{Binding ElevationType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:MoveToElevationViewModel+Elevation.Bottom}}" />
+                     IsChecked="{Binding ElevationType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:MoveToElevationViewModel+Elevations.Bottom}}" />
 
         <Button Grid.Row="4"
                 Grid.Column="0"

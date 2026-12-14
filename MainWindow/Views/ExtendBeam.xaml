@@ -77,34 +77,34 @@
                          Grid.Column="0"
                          Content="{tsdlg:Loc albl_middle_plane}"
                          GroupName="SteelBeam"
-                         IsChecked="{Binding ExtendToSteelBeamPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPosition.MiddlePlane}}" />
+                         IsChecked="{Binding ExtendToSteelBeamPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPositions.MiddlePlane}}" />
             <RadioButton Grid.Row="2"
                          Grid.Column="0"
                          Content="{tsdlg:Loc albl_bounding_box_plane}"
                          GroupName="SteelBeam"
-                         IsChecked="{Binding ExtendToSteelBeamPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPosition.BoundingBoxPlane}}" />
+                         IsChecked="{Binding ExtendToSteelBeamPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPositions.BoundingBoxPlane}}" />
             <RadioButton Grid.Row="3"
                          Grid.Column="0"
                          Content="{tsdlg:Loc albl_surface}"
                          GroupName="SteelBeam"
-                         IsChecked="{Binding ExtendToSteelBeamPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPosition.Surface}}" />
+                         IsChecked="{Binding ExtendToSteelBeamPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPositions.Surface}}" />
 
             <TextBlock Grid.Row="0" Grid.Column="1" Text="{tsdlg:Loc albl_concrete_beam}" />
             <RadioButton Grid.Row="1"
                          Grid.Column="1"
                          Content="{tsdlg:Loc albl_middle_plane}"
                          GroupName="ConcreteBeam"
-                         IsChecked="{Binding ExtendToConcreteBeamPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPosition.MiddlePlane}}" />
+                         IsChecked="{Binding ExtendToConcreteBeamPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPositions.MiddlePlane}}" />
             <RadioButton Grid.Row="2"
                          Grid.Column="1"
                          Content="{tsdlg:Loc albl_bounding_box_plane}"
                          GroupName="ConcreteBeam"
-                         IsChecked="{Binding ExtendToConcreteBeamPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPosition.BoundingBoxPlane}}" />
+                         IsChecked="{Binding ExtendToConcreteBeamPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPositions.BoundingBoxPlane}}" />
             <RadioButton Grid.Row="3"
                          Grid.Column="1"
                          Content="{tsdlg:Loc albl_surface}"
                          GroupName="ConcreteBeam"
-                         IsChecked="{Binding ExtendToConcreteBeamPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPosition.Surface}}" />
+                         IsChecked="{Binding ExtendToConcreteBeamPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPositions.Surface}}" />
 
         </Grid>
         <Separator />
@@ -127,34 +127,34 @@
                          Grid.Column="0"
                          Content="{tsdlg:Loc albl_middle_plane}"
                          GroupName="SteelColumn"
-                         IsChecked="{Binding ExtendToSteelColumnPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPosition.MiddlePlane}}" />
+                         IsChecked="{Binding ExtendToSteelColumnPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPositions.MiddlePlane}}" />
             <RadioButton Grid.Row="2"
                          Grid.Column="0"
                          Content="{tsdlg:Loc albl_bounding_box_plane}"
                          GroupName="SteelColumn"
-                         IsChecked="{Binding ExtendToSteelColumnPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPosition.BoundingBoxPlane}}" />
+                         IsChecked="{Binding ExtendToSteelColumnPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPositions.BoundingBoxPlane}}" />
             <RadioButton Grid.Row="3"
                          Grid.Column="0"
                          Content="{tsdlg:Loc albl_surface}"
                          GroupName="SteelColumn"
-                         IsChecked="{Binding ExtendToSteelColumnPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPosition.Surface}}" />
+                         IsChecked="{Binding ExtendToSteelColumnPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPositions.Surface}}" />
 
             <TextBlock Grid.Row="0" Grid.Column="1" Text="{tsdlg:Loc albl_concrete_column}" />
             <RadioButton Grid.Row="1"
                          Grid.Column="1"
                          Content="{tsdlg:Loc albl_middle_plane}"
                          GroupName="ConcreteColumn"
-                         IsChecked="{Binding ExtendToConcreteColumnPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPosition.MiddlePlane}}" />
+                         IsChecked="{Binding ExtendToConcreteColumnPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPositions.MiddlePlane}}" />
             <RadioButton Grid.Row="2"
                          Grid.Column="1"
                          Content="{tsdlg:Loc albl_bounding_box_plane}"
                          GroupName="ConcreteColumn"
-                         IsChecked="{Binding ExtendToConcreteColumnPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPosition.BoundingBoxPlane}}" />
+                         IsChecked="{Binding ExtendToConcreteColumnPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPositions.BoundingBoxPlane}}" />
             <RadioButton Grid.Row="3"
                          Grid.Column="1"
                          Content="{tsdlg:Loc albl_surface}"
                          GroupName="ConcreteColumn"
-                         IsChecked="{Binding ExtendToConcreteColumnPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPosition.Surface}}" />
+                         IsChecked="{Binding ExtendToConcreteColumnPosition, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ExtendBeamViewModel+ExtendPositions.Surface}}" />
         </Grid>
         <Button Content="{tsdlg:Loc albl_extend_beam}" Command="{Binding ExtendCommand}" />
     </StackPanel>

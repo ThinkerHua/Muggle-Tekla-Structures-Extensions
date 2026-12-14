@@ -373,11 +373,11 @@ public partial class MG1001 : ConnectionBase {
         if (_plateEaveThickness <= 0 || _plateEaveBreadth <= 0 || _plateEaveHeight <= 0) goto SkipEavePlate;
 
         p1 = Intersection.LineToLine(primLeftLine,
-                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirection.Right))
+                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirections.Right))
             .StartPoint;
         p2 = Intersection.LineToLine(
-                primLeftLine.Offset(_plateEaveBreadth, LineExtension.OffsetDirection.Left),
-                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirection.Right))
+                primLeftLine.Offset(_plateEaveBreadth, LineExtension.OffsetDirections.Left),
+                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirections.Right))
             .StartPoint;
         var p3 = p2 - axisY * _plateEaveHeight;
         var p4 = p3 + axisX * _plateEaveBreadth;
@@ -397,7 +397,7 @@ public partial class MG1001 : ConnectionBase {
         #region 创建水平板
 
         p2 = Intersection.LineToLine(
-                endPlateLine.Offset(_plateEnd2Thickness, LineExtension.OffsetDirection.Left),
+                endPlateLine.Offset(_plateEnd2Thickness, LineExtension.OffsetDirections.Left),
                 secBotLine)
             .StartPoint;
         p2.X -= _plateEnd1Thickness + _plateEnd2Thickness;
@@ -438,16 +438,16 @@ public partial class MG1001 : ConnectionBase {
         if (_plateThickenedThickness <= prfPrim.s) goto SkipThickened;
 
         p1 = Intersection.LineToLine(
-                primLeftLine.Offset(prfPrim.t1, LineExtension.OffsetDirection.Right),
-                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirection.Right))
+                primLeftLine.Offset(prfPrim.t1, LineExtension.OffsetDirections.Right),
+                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirections.Right))
             .StartPoint;
         p2 = Intersection.LineToLine(
-                primLeftLine.Offset(prfPrim.t1, LineExtension.OffsetDirection.Right),
-                horPlateLine.Offset(_thickenedPosition, LineExtension.OffsetDirection.Right))
+                primLeftLine.Offset(prfPrim.t1, LineExtension.OffsetDirections.Right),
+                horPlateLine.Offset(_thickenedPosition, LineExtension.OffsetDirections.Right))
             .StartPoint;
         var p5 = Intersection.LineToLine(
-                endPlateLine.Offset(_plateEnd1Thickness, LineExtension.OffsetDirection.Right),
-                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirection.Right))
+                endPlateLine.Offset(_plateEnd1Thickness, LineExtension.OffsetDirections.Right),
+                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirections.Right))
             .StartPoint;
 
         cp1 = new ContourPoint(p1, chamferNone);
@@ -457,8 +457,8 @@ public partial class MG1001 : ConnectionBase {
         ArrayList contourPoints;
         if (p2.Y < endPlate1.EndPoint.Y) {
             p3 = Intersection.LineToLine(
-                    primRightLine.Offset(prfPrim.t1, LineExtension.OffsetDirection.Left),
-                    horPlateLine.Offset(_thickenedPosition, LineExtension.OffsetDirection.Right))
+                    primRightLine.Offset(prfPrim.t1, LineExtension.OffsetDirections.Left),
+                    horPlateLine.Offset(_thickenedPosition, LineExtension.OffsetDirections.Right))
                 .StartPoint;
             p4 = new Point(endPlate1.EndPoint);
             p4.X -= _plateEnd1Thickness;
@@ -475,8 +475,8 @@ public partial class MG1001 : ConnectionBase {
             };
         } else {
             p4 = Intersection.LineToLine(
-                    endPlateLine.Offset(_plateEnd1Thickness, LineExtension.OffsetDirection.Right),
-                    horPlateLine.Offset(_thickenedPosition, LineExtension.OffsetDirection.Right))
+                    endPlateLine.Offset(_plateEnd1Thickness, LineExtension.OffsetDirections.Right),
+                    horPlateLine.Offset(_thickenedPosition, LineExtension.OffsetDirections.Right))
                 .StartPoint;
 
             cp4 = new ContourPoint(p4, chamferNone);
@@ -498,24 +498,24 @@ public partial class MG1001 : ConnectionBase {
         if (_plateDiagonalThickness <= 0) goto SkipDiag;
 
         p1 = Intersection.LineToLine(
-                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirection.Right),
-                primLeftLine.Offset(prfPrim.t1 + _diagPosition1, LineExtension.OffsetDirection.Right))
+                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirections.Right),
+                primLeftLine.Offset(prfPrim.t1 + _diagPosition1, LineExtension.OffsetDirections.Right))
             .StartPoint;
         p2 = Intersection.LineToLine(
-                horPlateLine.Offset(_plateHorizontalThickness, LineExtension.OffsetDirection.Left),
-                endPlateLine.Offset(_plateEnd1Thickness + _diagPosition2, LineExtension.OffsetDirection.Right))
+                horPlateLine.Offset(_plateHorizontalThickness, LineExtension.OffsetDirections.Left),
+                endPlateLine.Offset(_plateEnd1Thickness + _diagPosition2, LineExtension.OffsetDirections.Right))
             .StartPoint;
 
         var diagPlateLine = new Line(p1, p2);
 
         p1 = Intersection.LineToLine(
-                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirection.Right),
-                diagPlateLine.Offset(_plateDiagonalThickness * 0.5, LineExtension.OffsetDirection.Left))
+                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirections.Right),
+                diagPlateLine.Offset(_plateDiagonalThickness * 0.5, LineExtension.OffsetDirections.Left))
             .StartPoint;
         p1 = Projection.PointToLine(p1, diagPlateLine);
         p2 = Intersection.LineToLine(
-                horPlateLine.Offset(_plateHorizontalThickness, LineExtension.OffsetDirection.Left),
-                diagPlateLine.Offset(_plateDiagonalThickness * 0.5, LineExtension.OffsetDirection.Right))
+                horPlateLine.Offset(_plateHorizontalThickness, LineExtension.OffsetDirections.Left),
+                diagPlateLine.Offset(_plateDiagonalThickness * 0.5, LineExtension.OffsetDirections.Right))
             .StartPoint;
         p2 = Projection.PointToLine(p2, diagPlateLine);
         p1.Z = Math.Max(prfPrim.s, _plateThickenedThickness) * 0.5;
@@ -551,12 +551,12 @@ public partial class MG1001 : ConnectionBase {
         #region 创建翼缘加劲板
 
         p1 = Intersection.LineToLine(topPlateLine,
-                endPlateLine.Offset(_plateEnd1Thickness, LineExtension.OffsetDirection.Right))
+                endPlateLine.Offset(_plateEnd1Thickness, LineExtension.OffsetDirections.Right))
             .StartPoint;
         p2 = p1 + axisY * _plateFlangeStifHeight;
         p4 = Intersection.LineToLine(topPlateLine,
                 endPlateLine.Offset(_plateEnd1Thickness + _plateFlangeStifBreadth,
-                    LineExtension.OffsetDirection.Right))
+                    LineExtension.OffsetDirections.Right))
             .StartPoint;
 
         cp1 = new ContourPoint(p1, Data.CreateChamferStifInside());
@@ -577,12 +577,12 @@ public partial class MG1001 : ConnectionBase {
         primTopFlangeStif.Insert();
 
         p1 = Intersection.LineToLine(secTopLine,
-                endPlateLine.Offset(_plateEnd2Thickness, LineExtension.OffsetDirection.Left))
+                endPlateLine.Offset(_plateEnd2Thickness, LineExtension.OffsetDirections.Left))
             .StartPoint;
         p2 = p1 + axisY * _plateFlangeStifHeight;
         p4 = Intersection.LineToLine(secTopLine,
                 endPlateLine.Offset(_plateEnd2Thickness + _plateFlangeStifBreadth,
-                    LineExtension.OffsetDirection.Left))
+                    LineExtension.OffsetDirections.Left))
             .StartPoint;
 
         chamfer = Data.CreateChamferStifInside().GetReversed();
@@ -604,12 +604,12 @@ public partial class MG1001 : ConnectionBase {
         secTopFlangeStif.Insert();
 
         p1 = Intersection.LineToLine(secBotLine,
-                endPlateLine.Offset(_plateEnd2Thickness, LineExtension.OffsetDirection.Left))
+                endPlateLine.Offset(_plateEnd2Thickness, LineExtension.OffsetDirections.Left))
             .StartPoint;
         p2 = p1 - axisY * _plateFlangeStifHeight;
         p4 = Intersection.LineToLine(secBotLine,
                 endPlateLine.Offset(_plateEnd2Thickness + _plateFlangeStifBreadth,
-                    LineExtension.OffsetDirection.Left))
+                    LineExtension.OffsetDirections.Left))
             .StartPoint;
 
         cp1 = new ContourPoint(p1, Data.CreateChamferStifInside());
@@ -636,7 +636,7 @@ public partial class MG1001 : ConnectionBase {
         var primWebStifs = new List<ContourPlate>();
 
         p1 = Intersection.LineToLine(secTopLine,
-                endPlateLine.Offset(_plateEnd2Thickness, LineExtension.OffsetDirection.Left))
+                endPlateLine.Offset(_plateEnd2Thickness, LineExtension.OffsetDirections.Left))
             .StartPoint;
         p1 = p1 - axisX * (_plateEnd1Thickness + _plateEnd2Thickness) +
              axisZ * Math.Max(prfPrim.s, _plateThickenedThickness) * 0.5;
@@ -689,7 +689,7 @@ public partial class MG1001 : ConnectionBase {
         var secWebStifs = new List<ContourPlate>();
 
         p1 = Intersection.LineToLine(secTopLine,
-                endPlateLine.Offset(_plateEnd2Thickness, LineExtension.OffsetDirection.Left))
+                endPlateLine.Offset(_plateEnd2Thickness, LineExtension.OffsetDirections.Left))
             .StartPoint;
         p1.Z = prfSec.s * 0.5;
         p2 = p1 + axisX * _plateWebStifBreadth;
@@ -792,13 +792,13 @@ public partial class MG1001 : ConnectionBase {
         }
 
         p1 = Intersection.LineToLine(
-                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirection.Right),
-                endPlateLine.Offset(_plateEnd1Thickness, LineExtension.OffsetDirection.Right))
+                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirections.Right),
+                endPlateLine.Offset(_plateEnd1Thickness, LineExtension.OffsetDirections.Right))
             .StartPoint;
         p2 = endPlate1.EndPoint - axisX * _plateEnd1Thickness;
         p3 = Intersection.LineToLine(new Line(p2, axisX), primRightLine).StartPoint;
         p4 = Intersection.LineToLine(
-                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirection.Right),
+                topPlateLine.Offset(_plateTopThickness, LineExtension.OffsetDirections.Right),
                 primRightLine)
             .StartPoint;
 

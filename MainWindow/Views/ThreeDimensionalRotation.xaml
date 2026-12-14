@@ -49,10 +49,10 @@
     <StackPanel Margin="5">
         <GroupBox Header="{tsdlg:Loc albl_rotation_axis}">
             <StackPanel>
-                <RadioButton Content="{tsdlg:Loc albl_X_axis_of_part_coordinate_system}" IsChecked="{Binding AxisType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+Axis.PartCsAxisX}}" />
-                <RadioButton Content="{tsdlg:Loc albl_Y_axis_of_part_coordinate_system}" IsChecked="{Binding AxisType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+Axis.PartCsAxisY}}" />
-                <RadioButton Content="{tsdlg:Loc albl_Z_axis_of_part_coordinate_system}" IsChecked="{Binding AxisType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+Axis.PartCsAxisZ}}" />
-                <RadioButton Content="{tsdlg:Loc albl_manually_specify}" IsChecked="{Binding AxisType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+Axis.ManualSelect}}" />
+                <RadioButton Content="{tsdlg:Loc albl_X_axis_of_part_coordinate_system}" IsChecked="{Binding AxisType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+AxisTypes.PartCsAxisX}}" />
+                <RadioButton Content="{tsdlg:Loc albl_Y_axis_of_part_coordinate_system}" IsChecked="{Binding AxisType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+AxisTypes.PartCsAxisY}}" />
+                <RadioButton Content="{tsdlg:Loc albl_Z_axis_of_part_coordinate_system}" IsChecked="{Binding AxisType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+AxisTypes.PartCsAxisZ}}" />
+                <RadioButton Content="{tsdlg:Loc albl_manually_specify}" IsChecked="{Binding AxisType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+AxisTypes.ManualSelect}}" />
             </StackPanel>
         </GroupBox>
 
@@ -68,7 +68,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <RadioButton Grid.Row="0" Grid.Column="0" Content="{tsdlg:Loc albl_angle_value}" IsChecked="{Binding AngleType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+Angle.AngleValue}}" />
+                <RadioButton Grid.Row="0" Grid.Column="0" Content="{tsdlg:Loc albl_angle_value}" IsChecked="{Binding AngleType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+AngleTypes.AngleValue}}" />
                 <TextBox Grid.Row="0"
                          Grid.Column="1"
                          HorizontalContentAlignment="Center"
@@ -78,14 +78,14 @@
                              Grid.Column="0"
                              Grid.ColumnSpan="2"
                              Content="{tsdlg:Loc albl_manually_specify_start_and_end_direction}"
-                             IsChecked="{Binding AngleType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+Angle.ManualSelect}}" />
+                             IsChecked="{Binding AngleType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+AngleTypes.ManualSelect}}" />
                 <CheckBox Grid.Row="2"
                           Grid.Column="0"
                           Grid.ColumnSpan="2"
                           Margin="16,5,5,5"
                           Content="{tsdlg:Loc albl_end_direction_is_normal_of_plane}"
                           IsChecked="{Binding TargetDirectionIsNormalOfPlane, Mode=TwoWay}"
-                          IsEnabled="{Binding AngleType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+Angle.ManualSelect}}" />
+                          IsEnabled="{Binding AngleType, Converter={StaticResource Equality}, ConverterParameter={x:Static vm:ThreeDimensionalRotationViewModel+AngleTypes.ManualSelect}}" />
             </Grid>
         </GroupBox>
 

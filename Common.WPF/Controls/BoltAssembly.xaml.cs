@@ -113,30 +113,30 @@ namespace Muggle.TsExtensions.Common.WPF.Controls {
         /// Indicates the direction of the bolt assembly.
         /// </summary>
         [Category("Appearance"), Description("Indicates the direction of the bolt assembly.")]
-        public Direction Direction {
-            get { return (Direction)GetValue(DirectionProperty); }
+        public Directions Direction {
+            get { return (Directions)GetValue(DirectionProperty); }
             set { SetValue(DirectionProperty, value); }
         }
 
         // Using a DependencyProperty as the backing store for Direction.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty DirectionProperty =
-            DependencyProperty.Register(nameof(Direction), typeof(Direction), typeof(BoltAssembly),
-                new PropertyMetadata(Direction.Up, OnDirectionChanged));
+            DependencyProperty.Register(nameof(Direction), typeof(Directions), typeof(BoltAssembly),
+                new PropertyMetadata(Directions.Up, OnDirectionChanged));
 
 
         private void ChangeState(object sender, MouseButtonEventArgs e) {
             var control = (BoltAssembly)sender;
 
             var totalSize = Direction switch {
-                Direction.Up or Direction.Down => control.ActualHeight,
+                Directions.Up or Directions.Down => control.ActualHeight,
                 _ => control.ActualWidth
             };
 
             var position = e.GetPosition(control);
             var proportion = Direction switch {
-                Direction.Up => position.Y / totalSize,
-                Direction.Down => (totalSize - position.Y) / totalSize,
-                Direction.Left => position.X / totalSize,
+                Directions.Up => position.Y / totalSize,
+                Directions.Down => (totalSize - position.Y) / totalSize,
+                Directions.Left => position.X / totalSize,
                 _ => (totalSize - position.X) / totalSize
             };
 
@@ -151,31 +151,22 @@ namespace Muggle.TsExtensions.Common.WPF.Controls {
 
         private static void OnDirectionChanged(object sender, DependencyPropertyChangedEventArgs e) {
             var control = (BoltAssembly)sender;
-            // var oldDirection = (DirectionEnum)e.OldValue;
-            var direction = (Direction)e.NewValue;
-
-            /*if (oldDirection is DirectionEnum.UP or DirectionEnum.DOWN
-                && direction is DirectionEnum.LEFT or DirectionEnum.RIGHT
-                || oldDirection is DirectionEnum.LEFT or DirectionEnum.RIGHT
-                && direction is DirectionEnum.UP or DirectionEnum.DOWN) {
-                (control.Width, control.Height) = (control.Height, control.Width);
-            }*/
+            var direction = (Directions)e.NewValue;
 
             var drawingImage = (DrawingImage)LogicalTreeHelper.GetChildren(control).OfType<Image>().Single().Source;
             var drawingGroup = (DrawingGroup)drawingImage.Drawing;
 
             switch (direction) {
-            case Direction.Up:
+            case Directions.Up:
                 drawingGroup.Transform = new MatrixTransform(1, 0, 0, 1, 0, 0);
                 break;
-            case Direction.Down:
-                //drawingGroup.Transform = new MatrixTransform(1, 0, 0, -1, 0, control.ActualHeight);
+            case Directions.Down:
                 drawingGroup.Transform = new MatrixTransform(1, 0, 0, -1, 0, 0);
                 break;
-            case Direction.Left:
+            case Directions.Left:
                 drawingGroup.Transform = new MatrixTransform(0, -1, 1, 0, 0, 0);
                 break;
-            case Direction.Right:
+            case Directions.Right:
                 drawingGroup.Transform = new MatrixTransform(0, 1, -1, 0, 0, 0);
                 break;
             }

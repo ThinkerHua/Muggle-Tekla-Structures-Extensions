@@ -100,30 +100,30 @@ namespace Muggle.TsExtensions.Common.WPF.Controls {
         /// Indicates the direction of the bolt special holes.
         /// </summary>
         [Category("Appearance"), Description("Indicates the direction of the bolt special holes.")]
-        public Direction Direction {
-            get { return (Direction)GetValue(DirectionProperty); }
+        public Directions Direction {
+            get { return (Directions)GetValue(DirectionProperty); }
             set { SetValue(DirectionProperty, value); }
         }
 
         // Using a DependencyProperty as the backing store for Direction.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty DirectionProperty =
-            DependencyProperty.Register(nameof(Direction), typeof(Direction), typeof(BoltSpecialHole),
-                new PropertyMetadata(Direction.Up, OnDirectionChanged));
+            DependencyProperty.Register(nameof(Direction), typeof(Directions), typeof(BoltSpecialHole),
+                new PropertyMetadata(Directions.Up, OnDirectionChanged));
 
 
         private void ChangeState(object sender, MouseButtonEventArgs e) {
             var control = (BoltSpecialHole)sender;
 
             var totalSize = Direction switch {
-                Direction.Up or Direction.Down => control.ActualHeight,
+                Directions.Up or Directions.Down => control.ActualHeight,
                 _ => control.ActualWidth
             };
 
             var position = e.GetPosition(control);
             var proportion = Direction switch {
-                Direction.Up => position.Y / totalSize,
-                Direction.Down => (totalSize - position.Y) / totalSize,
-                Direction.Left => position.X / totalSize,
+                Directions.Up => position.Y / totalSize,
+                Directions.Down => (totalSize - position.Y) / totalSize,
+                Directions.Left => position.X / totalSize,
                 _ => (totalSize - position.X) / totalSize
             };
 
@@ -136,22 +136,22 @@ namespace Muggle.TsExtensions.Common.WPF.Controls {
 
         private static void OnDirectionChanged(object sender, DependencyPropertyChangedEventArgs e) {
             var control = (BoltSpecialHole)sender;
-            var direction = (Direction)e.NewValue;
+            var direction = (Directions)e.NewValue;
 
             var drawingImage = (DrawingImage)LogicalTreeHelper.GetChildren(control).OfType<Image>().Single().Source;
             var drawingGroup = (DrawingGroup)drawingImage.Drawing;
 
             switch (direction) {
-            case Direction.Up:
+            case Directions.Up:
                 drawingGroup.Transform = new MatrixTransform(1, 0, 0, 1, 0, 0);
                 break;
-            case Direction.Down:
+            case Directions.Down:
                 drawingGroup.Transform = new MatrixTransform(1, 0, 0, -1, 0, 0);
                 break;
-            case Direction.Left:
+            case Directions.Left:
                 drawingGroup.Transform = new MatrixTransform(0, -1, 1, 0, 0, 0);
                 break;
-            case Direction.Right:
+            case Directions.Right:
                 drawingGroup.Transform = new MatrixTransform(0, 1, -1, 0, 0, 0);
                 break;
             }
