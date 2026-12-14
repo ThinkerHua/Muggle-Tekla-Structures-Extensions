@@ -22,6 +22,8 @@
         <File Path="TSEP/assets/logo.png" />
     </Folder>
     <Folder Name="/TSEP/Bitmaps/">
+        <File Path="TSEP/bitmaps/et_element_DC2001.bmp" />
+        <File Path="TSEP/bitmaps/et_element_DC4001.bmp" />
         <File Path="TSEP/bitmaps/et_element_HJ1001.bmp" />
         <File Path="TSEP/bitmaps/et_element_KJ1001.bmp" />
         <File Path="TSEP/bitmaps/et_element_KJ1002.bmp" />
