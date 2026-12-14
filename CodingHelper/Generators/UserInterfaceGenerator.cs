@@ -31,29 +31,29 @@ namespace Muggle.TsExtensions.CodingHelper.Generators;
 [Generator]
 public class UserInterfaceGenerator : IIncrementalGenerator {
     internal const string ConcernedAttribute = "Muggle.TsExtensions.CodingHelper.Generators.UserInterfaceAttribute";
-
+    
     private const string PluginAttribute = "Tekla.Structures.Plugins.PluginAttribute";
     private const string StructuresFieldAttribute = "Tekla.Structures.Plugins.StructuresFieldAttribute";
     private const string SecondaryTypeAttribute = "Tekla.Structures.Plugins.SecondaryTypeAttribute";
     private const string SeamInputTypeAttribute = "Tekla.Structures.Plugins.SeamInputTypeAttribute";
     private const string PluginUserInterfaceAttribute = "Tekla.Structures.Plugins.PluginUserInterfaceAttribute";
     private const string SecondaryZero = "Tekla.Structures.Plugins.ConnectionBase.SecondaryType.SECONDARYTYPE_ZERO";
-
+    
     private static readonly string[] BaseTypes = [
         "Tekla.Structures.Plugins.ConnectionBase",
         "Tekla.Structures.Plugins.CustomPartBase",
         "Tekla.Structures.Plugins.PluginBase",
         "Tekla.Structures.Plugins.DrawingPluginBase",
     ];
-
+    
     public void Initialize(IncrementalGeneratorInitializationContext context) {
         context.RegisterPostInitializationOutput(static ctx => {
-            ctx.AddSource("UserInterfaceType.g.cs",
-                SourceText.From(GetResourceAsString("UserInterfaceType.cs"), Encoding.UTF8));
+            ctx.AddSource("UserInterfaceTypes.g.cs",
+                SourceText.From(GetResourceAsString("UserInterfaceTypes.cs"), Encoding.UTF8));
             ctx.AddSource("UserInterfaceAttribute.g.cs",
                 SourceText.From(GetResourceAsString("UserInterfaceAttribute.cs"), Encoding.UTF8));
         });
-
+        
         var versionProvider = context.CompilationProvider.Select(static (compilation, _) => {
             foreach (var reference in compilation.References) {
                 if (compilation.GetAssemblyOrModuleSymbol(reference) is not IAssemblySymbol assemblySymbol ||
@@ -61,27 +61,27 @@ public class UserInterfaceGenerator : IIncrementalGenerator {
                     assemblySymbol.Identity.Name != "Tekla.Structures.Model") {
                     continue;
                 }
-
+                
                 return assemblySymbol.Identity.Version;
             }
-
+            
             return null;
         });
-
+        
         var projectDirProvider = context.AnalyzerConfigOptionsProvider
             .Select(static (provider, _) => {
                 provider.GlobalOptions.TryGetValue("build_property.projectdir", out var dir);
                 return dir;
             });
-
+        
         var provider = context.SyntaxProvider
             .ForAttributeWithMetadataName(ConcernedAttribute, static (_, _) => true, Transform);
-
+        
         var diagnostics = provider.SelectMany(static (x, _) => x.DiagnosticInfos);
         context.RegisterSourceOutput(diagnostics, static (spc, info) => {
             spc.ReportDiagnostic(Diagnostic.Create(info.Descriptor, info.Location, info.Arguments));
         });
-
+        
         var userInterfaceInfo = provider.Select(static (x, _) => x.Value).Where(static x => x != default);
         context.RegisterSourceOutput(
             userInterfaceInfo
@@ -90,7 +90,7 @@ public class UserInterfaceGenerator : IIncrementalGenerator {
             GenerateUiClass);
         context.RegisterSourceOutput(userInterfaceInfo, GeneratePluginClass);
     }
-
+    
     private static GatheredInfo<UserInterfaceInfo> Transform(
         GeneratorAttributeSyntaxContext context,
         CancellationToken token) {
@@ -98,29 +98,30 @@ public class UserInterfaceGenerator : IIncrementalGenerator {
         var semanticModel = context.SemanticModel;
         var classSymbol = semanticModel.GetDeclaredSymbol(classDeclarationSyntax);
         if (classSymbol is null) return default;
-
+        
         var attData = context.Attributes.Single();
         var attSyntax = (AttributeSyntax)attData.ApplicationSyntaxReference!.GetSyntax(token);
-
-        var uiType = UserInterfaceType.WPF;
+        
+        var uiType = UserInterfaceTypes.WPF;
         var viewModelQualifiedName = string.Empty;
-        Location viewModelArgLocation = null;
+        Location uiTypeArgLocation = null, viewModelArgLocation = null;
         for (int i = 0; i < attSyntax.ArgumentList!.Arguments.Count; i++) {
             var argument = attSyntax.ArgumentList.Arguments[i];
             if (argument.NameColon is null && i == 0 ||
                 argument.NameColon?.Name.Identifier.ValueText == "uiType") {
+                uiTypeArgLocation = argument.GetLocation();
                 uiType = argument.Expression switch {
                     CastExpressionSyntax castExpressionSyntax =>
-                        (UserInterfaceType)Enum.Parse(typeof(UserInterfaceType),
+                        (UserInterfaceTypes)Enum.Parse(typeof(UserInterfaceTypes),
                             castExpressionSyntax.Expression.ToString(), false),
-                    _ => (UserInterfaceType)Enum.Parse(typeof(UserInterfaceType),
+                    _ => (UserInterfaceTypes)Enum.Parse(typeof(UserInterfaceTypes),
                         GetUnqualifiedName(argument.Expression.ToString()), false)
                 };
-            } else if (argument.NameColon is null && i == 1 ||
-                       argument.NameColon?.Name.Identifier.ValueText == "viewModelQualifiedName") {
+            } else if (argument.NameEquals?.Name.Identifier.ValueText == "ViewModelQualifiedName") {
                 viewModelArgLocation = argument.GetLocation();
                 viewModelQualifiedName = argument.Expression switch {
-                    LiteralExpressionSyntax literalExpressionSyntax => literalExpressionSyntax.Token.ValueText,
+                    LiteralExpressionSyntax { RawKind: 8750 } literalExpressionSyntax =>
+                        literalExpressionSyntax.Token.ValueText,
                     InvocationExpressionSyntax {
                         Expression: IdentifierNameSyntax { Identifier.ValueText: "nameof" }
                     } invocationExpressionSyntax => semanticModel
@@ -130,17 +131,17 @@ public class UserInterfaceGenerator : IIncrementalGenerator {
                 };
             }
         }
-
+        
         var gatheredInfo = new GatheredInfo<UserInterfaceInfo>(default, default);
         var builder = ImmutableArray.CreateBuilder<DiagnosticInfo>();
-
+        
         if (!classDeclarationSyntax.Modifiers.Any(m => m.IsKind(SyntaxKind.PartialKeyword))) {
             builder.Add(new DiagnosticInfo(NotPartial, classDeclarationSyntax.Identifier.GetLocation(),
                 [classDeclarationSyntax.Identifier.ValueText]));
             gatheredInfo.DiagnosticInfos = builder.ToImmutableArray();
             return gatheredInfo;
         }
-
+        
         var baseTypeSyntax = classDeclarationSyntax.BaseList?.ChildNodes().OfType<SimpleBaseTypeSyntax>()
             .FirstOrDefault();
         if (baseTypeSyntax is null || !BaseTypes.Any(baseType => baseType.Contains(baseTypeSyntax.Type.ToString()))) {
@@ -148,7 +149,7 @@ public class UserInterfaceGenerator : IIncrementalGenerator {
             gatheredInfo.DiagnosticInfos = builder.ToImmutableArray();
             return gatheredInfo;
         }
-
+        
         if (TryGetMatchedAttributes(classDeclarationSyntax.AttributeLists, semanticModel,
                 [PluginUserInterfaceAttribute], out var pluginUserInterfaceAttSyntaxes)) {
             builder.Add(new DiagnosticInfo(ShouldRemovePluginUserInterfaceAttribute,
@@ -156,13 +157,13 @@ public class UserInterfaceGenerator : IIncrementalGenerator {
             gatheredInfo.DiagnosticInfos = builder.ToImmutableArray();
             return gatheredInfo;
         }
-
-        if (uiType is UserInterfaceType.WPF && string.IsNullOrEmpty(viewModelQualifiedName)) {
-            builder.Add(new DiagnosticInfo(NeedViewModelQualifiedName, viewModelArgLocation, []));
+        
+        if (uiType is UserInterfaceTypes.WPF && string.IsNullOrEmpty(viewModelQualifiedName)) {
+            builder.Add(new DiagnosticInfo(NeedViewModelQualifiedName, viewModelArgLocation ?? uiTypeArgLocation, []));
             gatheredInfo.DiagnosticInfos = builder.ToImmutableArray();
             return gatheredInfo;
         }
-
+        
         ConstructorDeclarationSyntax constructorSyntax;
         try {
             constructorSyntax = classDeclarationSyntax.ChildNodes().OfType<ConstructorDeclarationSyntax>().Single();
@@ -171,7 +172,7 @@ public class UserInterfaceGenerator : IIncrementalGenerator {
             gatheredInfo.DiagnosticInfos = builder.ToImmutableArray();
             return gatheredInfo;
         }
-
+        
         ParameterSyntax parameterSyntax;
         try {
             parameterSyntax = constructorSyntax.ParameterList.Parameters.Single();
@@ -180,7 +181,7 @@ public class UserInterfaceGenerator : IIncrementalGenerator {
             gatheredInfo.DiagnosticInfos = builder.ToImmutableArray();
             return gatheredInfo;
         }
-
+        
         var pluginType = PluginTypes.Connection;
         switch (GetUnqualifiedName(baseTypeSyntax.Type.ToString())) {
         case "ConnectionBase":
@@ -189,14 +190,14 @@ public class UserInterfaceGenerator : IIncrementalGenerator {
                 pluginType = PluginTypes.Seam;
                 break;
             }
-
+            
             if (TryGetMatchedAttributes(classDeclarationSyntax.AttributeLists, semanticModel, [SecondaryTypeAttribute],
                     out var distinction)) {
                 var expression = distinction.First().ArgumentList?.Arguments.First().Expression.ToString();
                 if (expression == "0" || !string.IsNullOrEmpty(expression) && SecondaryZero.Contains(expression))
                     pluginType = PluginTypes.Detail;
             }
-
+            
             break;
         case "CustomPartBase":
             pluginType = PluginTypes.CustomPart;
@@ -208,34 +209,34 @@ public class UserInterfaceGenerator : IIncrementalGenerator {
             pluginType = PluginTypes.DrawingPlugin;
             break;
         }
-
+        
         var pluginName = string.Empty;
         if (TryGetMatchedAttributes(classDeclarationSyntax.AttributeLists, semanticModel, [PluginAttribute],
                 out var pluginAttSyntaxes)) {
             pluginName = pluginAttSyntaxes.FirstOrDefault()?.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .FirstOrDefault()?.Token.ValueText;
         }
-
+        
         if (string.IsNullOrEmpty(pluginName)) pluginName = classSymbol.Name;
-
+        
         var dataType = semanticModel.GetTypeInfo(parameterSyntax.Type!).ConvertedType!;
         var dataClassRegisteredIds = PluginFieldsGenerator.AnalyzePluginDataRegisteredIds(dataType);
-
+        
         var dataClassManualFields = (from fieldSymbol in dataType.GetMembers().OfType<IFieldSymbol>()
-                                     from attribute in fieldSymbol.GetAttributes()
-                                     where StructuresFieldAttribute.Contains(attribute.AttributeClass!.MetadataName)
-                                     let attributeName = attribute.ConstructorArguments.First().Value!.ToString()
-                                     select (type: fieldSymbol.Type.ToDisplayString(), attributeName))
+                from attribute in fieldSymbol.GetAttributes()
+                where StructuresFieldAttribute.Contains(attribute.AttributeClass!.MetadataName)
+                let attributeName = attribute.ConstructorArguments.First().Value!.ToString()
+                select (type: fieldSymbol.Type.ToDisplayString(), attributeName))
             .ToArray();
         foreach (var field in dataClassManualFields) {
             if (!dataClassRegisteredIds.TryGetValue(field.type, out var idSet)) {
                 idSet = [];
                 dataClassRegisteredIds.Add(field.type, idSet);
             }
-
+            
             idSet.Add(field.attributeName);
         }
-
+        
         var userInterfaceInfo = new UserInterfaceInfo {
             UiType = uiType,
             ViewModelQualifiedName = viewModelQualifiedName,
@@ -249,35 +250,35 @@ public class UserInterfaceGenerator : IIncrementalGenerator {
             PluginName = pluginName,
             Arguments = dataClassRegisteredIds,
         };
-
+        
         gatheredInfo.Value = userInterfaceInfo;
         gatheredInfo.DiagnosticInfos = builder.ToImmutableArray();
-
+        
         return gatheredInfo;
     }
-
+    
     private static void GenerateUiClass(SourceProductionContext context,
         (UserInterfaceInfo uiInfo, (Version tsmVersion, string projectDir)) info) {
         IUserInterfaceGenerator generator = info.uiInfo.UiType switch {
-            UserInterfaceType.INP => InpUiGenerator.Instance,
-            UserInterfaceType.WinForm => WinFormUiGenerator.Instance,
-            UserInterfaceType.WPF => WpfUiGenerator.Instance,
+            UserInterfaceTypes.INP => InpUiGenerator.Instance,
+            UserInterfaceTypes.WinForm => WinFormUiGenerator.Instance,
+            UserInterfaceTypes.WPF => WpfUiGenerator.Instance,
             _ => throw new ArgumentOutOfRangeException()
         };
         generator.Generate(context, info.uiInfo, info.Item2.tsmVersion, info.Item2.projectDir);
     }
-
+    
     private static void GeneratePluginClass(SourceProductionContext context, UserInterfaceInfo info) {
         var classInfo = info.ClassInfo;
         var builder = new StringBuilder();
-
+        
         var uiName = info.UiType switch {
-            UserInterfaceType.INP => $"{classInfo.NameSpace}.InpUi.Definition",
-            UserInterfaceType.WinForm => $"\"{classInfo.NameSpace}.WinFormUi\"",
-            UserInterfaceType.WPF => $"\"{classInfo.NameSpace}.WpfUi\"",
+            UserInterfaceTypes.INP => $"{classInfo.NameSpace}.InpUi.Definition",
+            UserInterfaceTypes.WinForm => $"\"{classInfo.NameSpace}.WinFormUi\"",
+            UserInterfaceTypes.WPF => $"\"{classInfo.NameSpace}.WpfUi\"",
             _ => throw new ArgumentOutOfRangeException()
         };
-
+        
         builder.AppendLine(
 #if DEBUG
             $"//  <auto-generated/> at {DateTime.Now}\r\n" +
@@ -289,8 +290,8 @@ public class UserInterfaceGenerator : IIncrementalGenerator {
             $"    [Tekla.Structures.Plugins.PluginUserInterfaceAttribute({uiName})]\r\n" +
             $"    {classInfo.Accessibility.ToString().ToLower()} partial {(classInfo.IsRecord ? "record " : "")}class {classInfo.Name};\r\n" +
             $"}}");
-
+        
         context.AddSource($"{classInfo.Name}.g.cs", SourceText.From(builder.ToString(), Encoding.UTF8));
     }
-
+    
 }

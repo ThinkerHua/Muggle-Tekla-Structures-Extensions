@@ -845,11 +845,11 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
                 $"                        <ColumnDefinition Width=\"16\" />\r\n" +
                 $"                        <ColumnDefinition Width=\"48\" />\r\n" +
                 $"                        <ColumnDefinition Width=\"16\" />\r\n" +
+                $"                        <ColumnDefinition Width=\"48\" />\r\n" +
+                $"                        <ColumnDefinition Width=\"16\" />\r\n" +
+                $"                        <ColumnDefinition Width=\"48\" />\r\n" +
+                $"                        <ColumnDefinition Width=\"16\" />\r\n" +
                 $"                        <ColumnDefinition Width=\"60\" />\r\n" +
-                $"                        <ColumnDefinition Width=\"16\" />\r\n" +
-                $"                        <ColumnDefinition Width=\"48\" />\r\n" +
-                $"                        <ColumnDefinition Width=\"16\" />\r\n" +
-                $"                        <ColumnDefinition Width=\"48\" />\r\n" +
                 $"                        <ColumnDefinition Width=\"16\" />\r\n" +
                 $"                        <ColumnDefinition Width=\"48\" />\r\n" +
                 $"                        <ColumnDefinition Width=\"16\" />\r\n" +
@@ -892,9 +892,9 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
                 $"\r\n" +
                 $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"0\" HorizontalAlignment=\"Center\" Text=\"Id\" />\r\n" +
                 $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"2\" HorizontalAlignment=\"Center\" Text=\"Prefix\" />\r\n" +
-                $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"4\" HorizontalAlignment=\"Center\" Text=\"Type\" />\r\n" +
                 $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"6\" HorizontalAlignment=\"Center\" Text=\"Size\" />\r\n" +
                 $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"8\" HorizontalAlignment=\"Center\" Text=\"Add.size\" />\r\n" +
+                $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"4\" HorizontalAlignment=\"Center\" Text=\"Type\" />\r\n" +
                 $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"10\" HorizontalAlignment=\"Center\" Text=\"Angle\" />\r\n" +
                 $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"12\" HorizontalAlignment=\"Center\" Text=\"Contour\" />\r\n" +
                 $"                    <TextBlock Grid.Row=\"0\" Grid.Column=\"14\" HorizontalAlignment=\"Center\" Text=\"Finish\" />\r\n" +
@@ -925,20 +925,20 @@ namespace Muggle.TsExtensions.CodingHelper.Generators {
                     $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row + 1}\" Grid.Column=\"1\" AttributeName=\"W{property}PRFXB\" />\r\n" +
                     $"                    <TextBox Grid.Row=\"{row + 1}\" Grid.Column=\"2\" Text=\"{{Binding Weld{property}PrefixBelow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
                     $"\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row}\" Grid.Column=\"3\" AttributeName=\"W{property}TYPEA\" />\r\n" +
-                    $"                    <ComboBox Grid.Row=\"{row}\" Grid.Column=\"4\" SelectedIndex=\"{{Binding Weld{property}TypeAbove, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource WeldTypeSet}}\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row + 1}\" Grid.Column=\"3\" AttributeName=\"W{property}TYPEB\" />\r\n" +
-                    $"                    <ComboBox Grid.Row=\"{row + 1}\" Grid.Column=\"4\" SelectedIndex=\"{{Binding Weld{property}TypeBelow, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource WeldTypeSet}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row}\" Grid.Column=\"3\" AttributeName=\"W{property}SIZEA\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"{row}\" Grid.Column=\"4\" Text=\"{{Binding Weld{property}SizeAbove, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row + 1}\" Grid.Column=\"3\" AttributeName=\"W{property}SIZEB\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"{row + 1}\" Grid.Column=\"4\" Text=\"{{Binding Weld{property}SizeBelow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
                     $"\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row}\" Grid.Column=\"5\" AttributeName=\"W{property}SIZEA\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"{row}\" Grid.Column=\"6\" Text=\"{{Binding Weld{property}SizeAbove, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row + 1}\" Grid.Column=\"5\" AttributeName=\"W{property}SIZEB\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"{row + 1}\" Grid.Column=\"6\" Text=\"{{Binding Weld{property}SizeBelow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row}\" Grid.Column=\"5\" AttributeName=\"W{property}ADDSA\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"{row}\" Grid.Column=\"6\" Text=\"{{Binding Weld{property}AdditionalSizeAbove, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row + 1}\" Grid.Column=\"5\" AttributeName=\"W{property}ADDSB\" />\r\n" +
+                    $"                    <TextBox Grid.Row=\"{row + 1}\" Grid.Column=\"6\" Text=\"{{Binding Weld{property}AdditionalSizeBelow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
                     $"\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row}\" Grid.Column=\"7\" AttributeName=\"W{property}ADDSA\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"{row}\" Grid.Column=\"8\" Text=\"{{Binding Weld{property}AdditionalSizeAbove, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
-                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row + 1}\" Grid.Column=\"7\" AttributeName=\"W{property}ADDSB\" />\r\n" +
-                    $"                    <TextBox Grid.Row=\"{row + 1}\" Grid.Column=\"8\" Text=\"{{Binding Weld{property}AdditionalSizeBelow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row}\" Grid.Column=\"7\" AttributeName=\"W{property}TYPEA\" />\r\n" +
+                    $"                    <ComboBox Grid.Row=\"{row}\" Grid.Column=\"8\" SelectedIndex=\"{{Binding Weld{property}TypeAbove, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource WeldTypeSet}}\" />\r\n" +
+                    $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row + 1}\" Grid.Column=\"7\" AttributeName=\"W{property}TYPEB\" />\r\n" +
+                    $"                    <ComboBox Grid.Row=\"{row + 1}\" Grid.Column=\"8\" SelectedIndex=\"{{Binding Weld{property}TypeBelow, Mode=TwoWay}}\" ItemsSource=\"{{StaticResource WeldTypeSet}}\" />\r\n" +
                     $"\r\n" +
                     $"                    <tsuic:WpfFilterCheckBox Grid.Row=\"{row}\" Grid.Column=\"9\" AttributeName=\"W{property}ANGA\" />\r\n" +
                     $"                    <TextBox Grid.Row=\"{row}\" Grid.Column=\"10\" Text=\"{{Binding Weld{property}AngleAbove, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}}\" />\r\n" +

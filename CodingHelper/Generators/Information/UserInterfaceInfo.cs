@@ -1,13 +1,13 @@
 ﻿namespace Muggle.TsExtensions.CodingHelper.Generators.Information {
     internal record struct UserInterfaceInfo(
-        UserInterfaceType UiType,
+        UserInterfaceTypes UiType,
         string ViewModelQualifiedName,
         ClassInfo ClassInfo,
         PluginTypes PluginType,
         string PluginName,
         ArgumentsDictionary<IdSet> Arguments) {
 
-        public UserInterfaceType UiType = UiType;
+        public UserInterfaceTypes UiType = UiType;
 
         public string ViewModelQualifiedName = ViewModelQualifiedName;
 

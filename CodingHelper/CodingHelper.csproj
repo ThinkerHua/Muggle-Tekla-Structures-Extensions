@@ -60,7 +60,7 @@
     <ItemGroup>
         <Compile Remove="Resources\*.cs" />
         <Compile Remove="Resources\*.src" />
-        <Compile Include="Resources\UserInterfaceType.cs" />
+        <Compile Include="Resources\UserInterfaceTypes.cs" />
         <EmbeddedResource Include="Resources\*.cs" />
         <EmbeddedResource Include="Resources\*.src" />
     </ItemGroup>

@@ -1,9 +1,9 @@
 ﻿namespace Muggle.TsExtensions.CodingHelper.Generators {
 
     /// <summary>
-    /// User interface type.
+    /// User interface types.
     /// </summary>
-    public enum UserInterfaceType {
+    public enum UserInterfaceTypes {
         /// <summary>
         /// INP-type user interface.
         /// </summary>

@@ -14,7 +14,7 @@ using Tekla.Structures.Plugins;
 namespace Muggle.TsExtensions.Demo1;
 
 [Plugin("Demo1")]
-// [UserInterface(UserInterfaceType.INP, "")]
+// [UserInterface(UserInterfaceTypes.INP)]
 // if using generated UI, uncomment above line and comment below line; otherwise, do the opposite
 [PluginUserInterface("Muggle.TsExtensions.Demo1.View")]
 [InputObjectDependency(InputObjectDependency.DEPENDENT)]
