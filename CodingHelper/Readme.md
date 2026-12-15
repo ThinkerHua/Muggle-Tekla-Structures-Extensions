@@ -226,7 +226,7 @@ This generator also provides the following base classes to offer some common cod
 - CustomPartViewModel
 
 Among them, NotificationObject implements the INotifyPropertyChanged interface, 
-while the other three classes inherit from NotificationObject and respectively provide common tab properties for 
+while the other three classes inherit from NotificationObject and respectively provide general tab properties for 
 Connection, Detail, and CustomPart type plugin.
 
 Make view model inherit from one of them as needed to avoid reimplementing related code.
